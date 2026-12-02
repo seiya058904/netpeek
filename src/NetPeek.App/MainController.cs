@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Security.Principal;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -48,6 +49,7 @@ namespace NetPeek
         private int filter, timeFilter, matchedEndpoints;
         private bool changingFilters;
         private int queryGeneration;
+        private int renderQueued;
         private DateTime lastSuccess;
         private string currentWarning;
         private double startupMilliseconds, firstSnapshotMilliseconds;
@@ -69,20 +71,25 @@ namespace NetPeek
             Element<TextBox>("SearchBox").TextChanged += SearchChanged;
             Element<TextBox>("SearchBox").GotKeyboardFocus += delegate { Element<Border>("SearchBorder").BorderBrush = SearchFocusBrush; };
             Element<TextBox>("SearchBox").LostKeyboardFocus += delegate { Element<Border>("SearchBorder").BorderBrush = SearchIdleBrush; };
-            Element<ComboBox>("FilterBox").SelectionChanged += delegate { filter = Element<ComboBox>("FilterBox").SelectedIndex; if (!changingFilters) RefreshFilter(true); };
-            Element<ComboBox>("TimeFilterBox").SelectionChanged += delegate { timeFilter = Element<ComboBox>("TimeFilterBox").SelectedIndex; if (!changingFilters) RefreshFilter(true); };
+            Element<ComboBox>("FilterBox").SelectionChanged += delegate { filter = Element<ComboBox>("FilterBox").SelectedIndex; if (!changingFilters) ApplySearch(); };
+            Element<ComboBox>("TimeFilterBox").SelectionChanged += delegate { timeFilter = Element<ComboBox>("TimeFilterBox").SelectedIndex; if (!changingFilters) ApplySearch(); };
             window.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(ButtonClicked), true);
             window.PreviewKeyDown += KeyDown;
             window.PreviewMouseRightButtonUp += delegate(object sender, MouseButtonEventArgs e) {
                 FrameworkElement menuTarget; EndpointView endpoint = FindEndpoint(e.OriginalSource as DependencyObject, out menuTarget);
                 if (endpoint != null) { ShowCopyMenu(menuTarget, endpoint); e.Handled = true; }
             };
-            window.ContentRendered += delegate { if (startupMilliseconds <= 0) { startupMilliseconds = startup.Elapsed.TotalMilliseconds; WriteMetrics(); } };
-            window.StateChanged += delegate { if (window.WindowState != WindowState.Minimized) RenderLatest(); };
-            window.IsVisibleChanged += delegate { if (window.IsVisible) RenderLatest(); };
+            window.ContentRendered += delegate {
+                if (startupMilliseconds > 0) return;
+                startupMilliseconds = startup.Elapsed.TotalMilliseconds;
+                WriteMetrics();
+                QueueRender();
+            };
+            window.StateChanged += delegate { UpdateRenderActivity(); };
+            window.IsVisibleChanged += delegate { UpdateRenderActivity(); };
             window.Closed += delegate { Dispose(); };
             searchTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(140) };
-            searchTimer.Tick += delegate { searchTimer.Stop(); search = Element<TextBox>("SearchBox").Text.Trim(); RefreshFilter(true); };
+            searchTimer.Tick += delegate { ApplySearch(); };
             trayIcon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             trayPause = new Forms.ToolStripMenuItem("暂停界面刷新", null, delegate { OnUI(TogglePause); });
             var menu = new Forms.ContextMenuStrip();
@@ -94,7 +101,7 @@ namespace NetPeek
                 var image = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(trayIcon.Handle, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
                 image.Freeze(); window.Icon = image;
             }
-            collection = new CollectionLoop(smoke && evidence != null ? evidence.TestFault : null);
+            collection = new CollectionLoop(smoke && evidence != null ? evidence.TestFault : null, QueueRender);
             renderTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(250) };
             renderTimer.Tick += delegate {
                 if (smoke && startup.Elapsed.TotalSeconds >= 5) { WriteMetrics(); window.Close(); return; }
@@ -103,9 +110,9 @@ namespace NetPeek
                     if (elapsed >= 2 * benchmarkSeconds + 12) { WriteMetrics(); window.Close(); return; }
                     if (measurementPhase == "foreground" && elapsed >= benchmarkSeconds + 5) { measurementPhase = "background"; window.WindowState = WindowState.Minimized; WriteMetrics(); }
                 }
-                if (window.IsVisible && window.WindowState != WindowState.Minimized) RenderLatest();
+                if (window.IsVisible && window.WindowState != WindowState.Minimized) UpdateStatus();
             };
-            renderTimer.Start();
+            if (smoke || benchmarkSeconds > 0) renderTimer.Start();
             SystemEvents.PowerModeChanged += PowerChanged;
             UpdateResult();
         }
@@ -114,11 +121,36 @@ namespace NetPeek
         private static Geometry Glyph(string data) { var g = Geometry.Parse(data); g.Freeze(); return g; }
         private void SetText(string name, string value) { var element = Element<TextBlock>(name); if (element.Text != value) element.Text = value; }
         private void OnUI(Action action) { if (!disposed && !window.Dispatcher.HasShutdownStarted) window.Dispatcher.BeginInvoke(action); }
+        private void QueueRender()
+        {
+            var dispatcher = window.Dispatcher;
+            if (dispatcher.HasShutdownStarted || Interlocked.Exchange(ref renderQueued, 1) != 0) return;
+            dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate {
+                Interlocked.Exchange(ref renderQueued, 0);
+                if (!disposed && !paused && startupMilliseconds > 0 && window.IsVisible && window.WindowState != WindowState.Minimized)
+                    RenderLatest();
+            }));
+        }
+        private void UpdateRenderActivity()
+        {
+            if (disposed || renderTimer == null) return;
+            if (window.IsVisible && window.WindowState != WindowState.Minimized) {
+                renderTimer.Start();
+                if (startupMilliseconds > 0) RenderLatest();
+            } else if (!smoke && benchmarkSeconds == 0) renderTimer.Stop();
+        }
         public void ShowWindow() { if (disposed) return; window.Show(); if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal; window.Activate(); RenderLatest(); }
         private void SearchChanged(object sender, TextChangedEventArgs e)
         {
             Element<TextBlock>("SearchPlaceholder").Visibility = Element<TextBox>("SearchBox").Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            queryGeneration++;
             searchTimer.Stop(); searchTimer.Start();
+        }
+        private void ApplySearch()
+        {
+            searchTimer.Stop();
+            search = Element<TextBox>("SearchBox").Text.Trim();
+            RefreshFilter(true);
         }
         private void RefreshFilter()
         {
@@ -208,13 +240,17 @@ namespace NetPeek
                     if (!hasSnapshot) UpdateResult();
                 } else {
                     currentWarning = snapshot.Warnings != null && snapshot.Warnings.Count > 0 ? String.Join("；", snapshot.Warnings) : null;
-                    // New apps are sorted only at their first appearance. Existing positions never move.
-                    snapshot.Endpoints = snapshot.Endpoints.OrderBy(e => e.Process.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(e => e.Process.AppKey, StringComparer.OrdinalIgnoreCase).ToList();
-                    bool changed = store.Apply(snapshot, observations); bool first = !hasSnapshot; hasSnapshot = true; lastSuccess = snapshot.CapturedAtUtc; samplesApplied++;
+                    bool changed = store.Apply(snapshot, observations, true); bool first = !hasSnapshot; hasSnapshot = true; lastSuccess = snapshot.CapturedAtUtc; samplesApplied++;
                     if (firstSnapshotMilliseconds <= 0) { firstSnapshotMilliseconds = startup.Elapsed.TotalMilliseconds; WriteMetrics(); }
-                    SetText("TcpCount", snapshot.Endpoints.Count(e => e.Protocol == "TCP" && e.State == "ESTABLISHED").ToString());
-                    SetText("ListenCount", snapshot.Endpoints.Count(e => e.Protocol == "TCP" && e.State == "LISTEN").ToString());
-                    SetText("UdpCount", snapshot.Endpoints.Count(e => e.Protocol == "UDP").ToString());
+                    int established = 0, listening = 0, udp = 0;
+                    foreach (var endpoint in snapshot.Endpoints) {
+                        if (endpoint.Protocol == "UDP") udp++;
+                        else if (endpoint.Protocol == "TCP") {
+                            if (endpoint.State == "ESTABLISHED") established++;
+                            else if (endpoint.State == "LISTEN") listening++;
+                        }
+                    }
+                    SetText("TcpCount", established.ToString()); SetText("ListenCount", listening.ToString()); SetText("UdpCount", udp.ToString());
                     if (changed || first) RefreshFilter();
                     LoadIcons();
                 }
@@ -357,7 +393,7 @@ namespace NetPeek
                 if (endpoint != null) { ShowCopyMenu(target, endpoint); e.Handled = true; return; }
             }
             if (e.Key == Key.Enter && Keyboard.FocusedElement == Element<TextBox>("SearchBox")) {
-                searchTimer.Stop(); search = Element<TextBox>("SearchBox").Text.Trim(); RefreshFilter(true); e.Handled = true; return;
+                ApplySearch(); e.Handled = true; return;
             }
             if (Keyboard.Modifiers == ModifierKeys.Control) {
                 if (e.Key == Key.F) { Element<TextBox>("SearchBox").Focus(); Element<TextBox>("SearchBox").SelectAll(); e.Handled = true; }

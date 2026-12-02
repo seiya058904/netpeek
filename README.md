@@ -161,6 +161,12 @@ Normal use writes no connection logs. An unhandled exception overwrites `%LOCALA
 
 **C# / WPF · .NET Framework 4.8 · Windows IP Helper API**
 
+### Performance and responsiveness · v0.3.1 candidate
+
+The sampler reuses bounded native-call buffers and publishes recent history without cloning the current snapshot on the UI thread. Captures refresh the visible window as they arrive. Search and selectors use the same query when changed in quick succession. The interface keeps section expansion, selection and scrolling on retained rows.
+
+See the [v0.3.1 validation and performance report](docs/VALIDATION_0.3.1.md) for the Windows measurements and their coverage.
+
 ### Exact queries and clearer observations · v0.3.0
 
 Version 0.3.0 adds exact `pid:1234` and `port:443` queries. Port queries match the local or available remote port exactly; ordinary text search remains unchanged. Invalid exact queries explain the accepted range instead of falling back to fuzzy matches. State/time filters and pause still apply to the same displayed observations.
@@ -216,7 +222,9 @@ The explicit clipboard workflow opens owned loopback sockets, runs the actual ap
 .\tests\run-wpf-harness.ps1 -Executable .\dist\NetPeek\NetPeek.exe -Mode clipboard -OutputDirectory .\artifacts\clipboard-check
 ```
 
-The same harness supports `gui`, `dpi` and `benchmark` modes. GUI and benchmark modes use the PID from the explicit loopback fixture in `tests/Start-EndpointLoad.ps1`; see the [v0.3.0 validation record](docs/VALIDATION_0.3.0.md) for scopes and performance comparisons. The harness embeds the product's DPI manifest. Its timings include test-host overhead and are not standalone process footprints.
+The same harness supports `gui`, `dpi`, `benchmark` and `search` modes. Pass the PID from the explicit loopback fixture in `tests/Start-EndpointLoad.ps1` for GUI, search and benchmark tests. The harness embeds the product's DPI manifest. Its timings include test-host overhead. See the [v0.3.1 validation and performance report](docs/VALIDATION_0.3.1.md) for standalone process measurements.
+
+For larger benchmarks, pass the fixture's `ExpectedEndpoints` as `-FixtureEndpointCount`. Use `tests/Compare-Pipeline.ps1` with two built EXEs to compare live capture, the history publication path and view-model replay. It runs against open local connection tables and writes aggregate timing, allocation and GC counts.
 
 Diagnostic commands write reports only when an output path is explicitly supplied:
 

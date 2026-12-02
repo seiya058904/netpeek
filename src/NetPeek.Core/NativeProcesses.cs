@@ -8,6 +8,11 @@ namespace NetPeek.Core
 {
     internal sealed class NativeProcesses : IProcessSource
     {
+        private const uint QueryLimitedInformation = 0x1000;
+        private static readonly char[] InvalidFileNameChars = System.IO.Path.GetInvalidFileNameChars();
+        private int[] ids = new int[1024];
+        private readonly StringBuilder shortPath = new StringBuilder(260);
+
         [DllImport("psapi.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool EnumProcesses([Out] int[] ids, int size, out int needed);
         [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, int pid);
         [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetProcessTimes(IntPtr process, out long creation, out long exit, out long kernel, out long user);
@@ -15,24 +20,29 @@ namespace NetPeek.Core
         [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool CloseHandle(IntPtr handle);
         public Dictionary<int, long> CaptureStartTimes()
         {
-            int[] ids = null;
             int needed = 0;
-            for (int size = 1024; size <= 131072; size *= 2)
+            while (true)
             {
-                ids = new int[size];
-                if (!EnumProcesses(ids, size * 4, out needed)) throw new Win32Exception(Marshal.GetLastWin32Error());
-                if (needed < size * 4) break;
-                if (size == 131072) throw new InvalidOperationException("进程数量超出安全范围");
+                if (!EnumProcesses(ids, ids.Length * 4, out needed)) throw new Win32Exception(Marshal.GetLastWin32Error());
+                if (needed < ids.Length * 4) break;
+                if (ids.Length == 131072) throw new InvalidOperationException("进程数量超出安全范围");
+                ids = new int[ids.Length * 2];
             }
-            Dictionary<int, long> result = new Dictionary<int, long>();
+            var result = new Dictionary<int, long>(needed / 4);
             for (int i = 0; i < needed / 4; i++)
             {
-                ProcessObservation info = ReadCore(ids[i], false);
-                if (info.StartTimeUtcTicks > 0) result[ids[i]] = info.StartTimeUtcTicks;
+                int pid = ids[i];
+                if (pid <= 0) continue;
+                IntPtr handle = OpenProcess(QueryLimitedInformation, false, pid);
+                if (handle == IntPtr.Zero) continue;
+                try {
+                    long start;
+                    int error;
+                    if (TryGetRunningStartTime(handle, out start, out error)) result[pid] = start;
+                } finally { CloseHandle(handle); }
             }
             return result;
         }
-        public ProcessObservation Read(int pid) { return ReadCore(pid, true); }
         internal static string NormalizeImagePath(string path)
         {
             if (String.IsNullOrWhiteSpace(path)) throw new ArgumentException("进程路径为空");
@@ -59,32 +69,55 @@ namespace NetPeek.Core
                     if (normalized.Count > rootParts) normalized.RemoveAt(normalized.Count - 1);
                     continue;
                 }
-                if (part.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0) throw new ArgumentException("进程路径包含无效字符");
+                if (part.IndexOfAny(InvalidFileNameChars) >= 0) throw new ArgumentException("进程路径包含无效字符");
                 normalized.Add(part);
             }
             if (normalized.Count <= rootParts) throw new ArgumentException("进程路径缺少可执行文件名");
             return (drive ? path.Substring(0, 3) : @"\\") + String.Join(@"\", normalized);
         }
-        private static ProcessObservation ReadCore(int pid, bool includePath)
+        private static bool TryGetRunningStartTime(IntPtr handle, out long start, out int error)
+        {
+            start = 0; error = 0;
+            long creation, exit, kernel, user;
+            if (!GetProcessTimes(handle, out creation, out exit, out kernel, out user)) {
+                error = Marshal.GetLastWin32Error(); return false;
+            }
+            if (exit != 0) return false;
+            start = DateTime.FromFileTimeUtc(creation).Ticks;
+            return true;
+        }
+
+        public ProcessObservation Read(int pid)
         {
             ProcessObservation result = new ProcessObservation();
             if (pid <= 0) { result.Error = "系统未提供可验证的进程归属"; return result; }
-            IntPtr handle = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION; never request elevation.
+            IntPtr handle = OpenProcess(QueryLimitedInformation, false, pid);
             if (handle == IntPtr.Zero) { result.Error = "进程已退出或访问受限 (Win32 " + Marshal.GetLastWin32Error() + ")"; return result; }
             try
             {
-                long creation, exit, kernel, user;
-                if (!GetProcessTimes(handle, out creation, out exit, out kernel, out user)) { result.Error = "无法校验进程启动时间 (Win32 " + Marshal.GetLastWin32Error() + ")"; return result; }
-                if (exit != 0) { result.Error = "进程已退出"; return result; }
-                result.StartTimeUtcTicks = DateTime.FromFileTimeUtc(creation).Ticks;
-                if (includePath)
-                {
-                    int length = 32768;
-                    StringBuilder path = new StringBuilder(length);
-                    if (QueryFullProcessImageName(handle, 0, path, ref length)) result.Path = path.ToString();
-                    else result.Error = "进程路径访问受限 (Win32 " + Marshal.GetLastWin32Error() + ")";
-                    // A process may exit while its path is read. Keep identity only if still alive.
-                    if (!GetProcessTimes(handle, out creation, out exit, out kernel, out user) || exit != 0) { result.StartTimeUtcTicks = 0; result.Path = null; result.Error = "采集过程中进程已退出"; }
+                long start;
+                int error;
+                if (!TryGetRunningStartTime(handle, out start, out error)) {
+                    result.Error = error == 0 ? "进程已退出" : "无法校验进程启动时间 (Win32 " + error + ")";
+                    return result;
+                }
+                result.StartTimeUtcTicks = start;
+                StringBuilder path = shortPath;
+                path.Clear();
+                int length = path.Capacity;
+                bool found = QueryFullProcessImageName(handle, 0, path, ref length);
+                error = found ? 0 : Marshal.GetLastWin32Error();
+                if (error == 122) {
+                    length = 32768;
+                    path = new StringBuilder(length);
+                    found = QueryFullProcessImageName(handle, 0, path, ref length);
+                    error = found ? 0 : Marshal.GetLastWin32Error();
+                }
+                if (found) result.Path = path.ToString();
+                else result.Error = "进程路径访问受限 (Win32 " + error + ")";
+                // A process may exit while its path is read. Keep identity only if still alive.
+                if (!TryGetRunningStartTime(handle, out start, out error)) {
+                    result.StartTimeUtcTicks = 0; result.Path = null; result.Error = "采集过程中进程已退出";
                 }
                 return result;
             }

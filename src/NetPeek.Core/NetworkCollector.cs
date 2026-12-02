@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 
 namespace NetPeek.Core
 {
@@ -59,6 +58,7 @@ namespace NetPeek.Core
                 // Opening the process before and after table reads detects exit/PID reuse.
                 Dictionary<int, ProcessIdentity> identities = new Dictionary<int, ProcessIdentity>();
                 HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
+                var duplicates = new Dictionary<string, int>(StringComparer.Ordinal);
                 foreach (EndpointRecord endpoint in snapshot.Endpoints)
                 {
                     int pid = endpoint.Process.ProcessId;
@@ -75,10 +75,11 @@ namespace NetPeek.Core
                     }
                     endpoint.Process = identity;
                     string baseKey = identity.InstanceId + "|" + endpoint.Protocol + "|" + endpoint.AddressFamily + "|" + endpoint.LocalAddress + ":" + endpoint.LocalPort + "|" + endpoint.RemoteAddress + ":" + endpoint.RemotePort;
-                    string key = baseKey;
-                    int duplicate = 1;
-                    while (!keys.Add(key)) key = baseKey + "|" + (++duplicate).ToString(CultureInfo.InvariantCulture);
-                    endpoint.Key = key;
+                    if (keys.Add(baseKey)) { endpoint.Key = baseKey; continue; }
+                    int duplicate;
+                    if (!duplicates.TryGetValue(baseKey, out duplicate)) duplicate = 1;
+                    endpoint.Key = baseKey + "|" + (++duplicate).ToString(CultureInfo.InvariantCulture);
+                    duplicates[baseKey] = duplicate;
                 }
                 snapshot.CapturedAtUtc = DateTime.UtcNow;
                 return snapshot;

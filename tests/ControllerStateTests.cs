@@ -22,11 +22,7 @@ internal static class ControllerStateTests
     private static object Field(object target, string name) { return target.GetType().GetField(name, Private).GetValue(target); }
     private static void Publish(object collection, NetworkSnapshot snapshot)
     {
-        lock (Field(collection, "gate")) {
-            collection.GetType().GetField("latest", Private).SetValue(collection, snapshot);
-            long next = (long)Field(collection, "sequence") + 1;
-            collection.GetType().GetField("sequence", Private).SetValue(collection, next);
-        }
+        collection.GetType().GetMethod("Publish", Private).Invoke(collection, new object[] { snapshot });
     }
     private static EndpointRecord Row(string key, int port, DateTime epoch)
     {
@@ -135,6 +131,9 @@ internal static class ControllerStateTests
         Check(time.SelectedIndex == 0 && state.SelectedIndex == 0 && app.DisplayProcesses.Single().DisplayEndpoints.Count == 82 && !app.CanShowAll, "show-all action restores the selected application's full endpoint context through its actual button route");
         Click(window, "ResetFiltersButton");
         Check(search.Text == "" && time.SelectedIndex == 0 && state.SelectedIndex == 0 && app.DisplayProcesses.Single().DisplayEndpoints.Count == 82, "reset restores search, state and time together without deleting observations");
+        search.Text = "port:43000"; state.SelectedIndex = 1;
+        Check(list.Items.Count == 0, "changing the state selector consumes pending search text immediately");
+        state.SelectedIndex = 0;
         search.Text = "TCP"; Pump(200); time.SelectedIndex = 1; Arrange(window);
         var grid = Visuals<DataGrid>((DependencyObject)window.Content).Single();
         Check(grid.Items.Count == 80 && grid.Items.Cast<EndpointView>().All(e => e.IsCurrent && e.Record.Protocol == "TCP"), "real DataGrid binds the filtered endpoint collection");

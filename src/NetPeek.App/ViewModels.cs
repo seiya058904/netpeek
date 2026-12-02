@@ -163,11 +163,11 @@ namespace NetPeek
             return searchChanged;
         }
         internal void SetCurrentCount(int count) { if (currentCount != count) { currentCount = count; Changed("CountText"); if (matchSummary == null) Changed("DisplayCountText"); } }
-        internal void ShowEndpoints(IList<EndpointView> visible, bool filtered)
+        internal void ShowEndpoints(IList<EndpointView> visible, bool filtered, int current)
         {
             if (displayedEndpoints == null) { displayedEndpoints = new ObservableCollection<EndpointView>(); Changed("DisplayEndpoints"); }
             DisplayCollection.Reconcile(displayedEndpoints, visible);
-            string summary = filtered ? visible.Count + " 个匹配 · 当前 " + visible.Count(e => e.IsCurrent) + " · 历史 " + visible.Count(e => !e.IsCurrent) : null;
+            string summary = filtered ? visible.Count + " 个匹配 · 当前 " + current + " · 历史 " + (visible.Count - current) : null;
             if (matchSummary != summary) { matchSummary = summary; Changed("DisplayCountText"); }
         }
         public void NotifyCounts() { SetCurrentCount(Endpoints.Count(x => x.IsCurrent)); }
@@ -274,8 +274,10 @@ namespace NetPeek
         private readonly Dictionary<string, EndpointView> endpoints = new Dictionary<string, EndpointView>();
         private readonly Dictionary<string, DateTime> identityTimes = new Dictionary<string, DateTime>();
         private readonly Dictionary<string, ApplicationView> processOwners = new Dictionary<string, ApplicationView>();
+        private const int MaximumReusablePending = 4096;
+        private Dictionary<string, Pending> reusablePending;
         private DateTime truncatedUntilUtc = DateTime.MinValue;
-        private sealed class Pending { internal EndpointRecord Record; internal DateTime Seen; internal bool Current; }
+        private struct Pending { internal EndpointRecord Record; internal DateTime Seen; internal bool Current; }
         public bool HistoryTruncated { get; private set; }
         public ConnectionStore() { Applications = new ObservableCollection<ApplicationView>(); }
         public bool Apply(NetworkSnapshot snapshot)
@@ -286,15 +288,32 @@ namespace NetPeek
         // Timestamp-only sampling does not require rebuilding the filtered collection.
         public bool Apply(NetworkSnapshot snapshot, IList<Observation> observed)
         {
+            return Apply(snapshot, observed, false);
+        }
+        internal bool Apply(NetworkSnapshot snapshot, IList<Observation> observed, bool orderNewApplications)
+        {
             if (!snapshot.IsComplete) return false; // A partial table read cannot prove an endpoint closed.
+            bool smallSnapshot = snapshot.Endpoints.Count <= MaximumReusablePending;
+            var pending = smallSnapshot ? reusablePending : null;
+            if (pending == null) pending = new Dictionary<string, Pending>(snapshot.Endpoints.Count, StringComparer.Ordinal);
+            else reusablePending = null;
+            try {
+                return ApplyComplete(snapshot, observed, orderNewApplications, pending);
+            } finally {
+                // Drop exceptional peaks and release record references before the next UI refresh.
+                if (smallSnapshot && pending.Count <= MaximumReusablePending && reusablePending == null) {
+                    pending.Clear();
+                    reusablePending = pending;
+                }
+            }
+        }
+        private bool ApplyComplete(NetworkSnapshot snapshot, IList<Observation> observed, bool orderNewApplications, Dictionary<string, Pending> pending)
+        {
             bool changed = false;
             HashSet<ApplicationView> recount = new HashSet<ApplicationView>();
-            Dictionary<string, Pending> pending = new Dictionary<string, Pending>();
-            HashSet<string> currentKeys = new HashSet<string>();
             Dictionary<string, int> unknownDuplicates = new Dictionary<string, int>();
             foreach (var record in snapshot.Endpoints) {
                 string key = DisplayEndpointKey(record, unknownDuplicates);
-                currentKeys.Add(key);
                 pending[key] = new Pending { Record = record, Seen = snapshot.CapturedAtUtc, Current = true };
             }
             if (observed != null)
@@ -303,11 +322,10 @@ namespace NetPeek
                 {
                     if (observation == null || observation.Record == null || observation.Record.Process.StartTimeUtcTicks <= 0 ||
                         observation.LastSeenUtc > snapshot.CapturedAtUtc || (snapshot.CapturedAtUtc - observation.LastSeenUtc).TotalSeconds > HistorySeconds) continue;
-                    if (currentKeys.Contains(observation.Record.Key)) continue;
+                    Pending previous;
+                    if (pending.TryGetValue(observation.Record.Key, out previous) && (previous.Current || previous.Seen >= observation.LastSeenUtc)) continue;
                     EndpointView existing;
                     if (endpoints.TryGetValue(observation.Record.Key, out existing) && existing.LastSeenUtc >= observation.LastSeenUtc) continue;
-                    Pending previous;
-                    if (pending.TryGetValue(observation.Record.Key, out previous) && previous.Seen >= observation.LastSeenUtc) continue;
                     pending[observation.Record.Key] = new Pending { Record = observation.Record, Seen = observation.LastSeenUtc };
                 }
             }
@@ -318,7 +336,17 @@ namespace NetPeek
                 Pending previous;
                 if (!identities.TryGetValue(key, out previous) || item.Current && !previous.Current || item.Current == previous.Current && item.Seen > previous.Seen) identities[key] = item;
             }
-            foreach (var identity in identities) changed |= ApplyIdentity(identity.Key, identity.Value, recount);
+            IEnumerable<KeyValuePair<string, Pending>> ordered = identities;
+            if (orderNewApplications && identities.Any(entry => !applications.ContainsKey(
+                entry.Value.Record.Process.StartTimeUtcTicks > 0 ? entry.Value.Record.Process.AppKey : entry.Key))) {
+                // Sort process identities only on first appearance of an app. Existing
+                // cards stay in place and the encounter order within each process is retained.
+                ordered = identities.Where(entry => entry.Value.Current)
+                    .OrderBy(entry => entry.Value.Record.Process.Name, StringComparer.CurrentCultureIgnoreCase)
+                    .ThenBy(entry => entry.Value.Record.Process.AppKey, StringComparer.OrdinalIgnoreCase)
+                    .Concat(identities.Where(entry => !entry.Value.Current));
+            }
+            foreach (var identity in ordered) changed |= ApplyIdentity(identity.Key, identity.Value, recount);
             foreach (var pair in pending) {
                 var item = pair.Value;
                 EndpointView endpoint;
@@ -331,17 +359,29 @@ namespace NetPeek
                     recount.Add(processOwners[DisplayProcessKey(item.Record.Process)]);
                 }
             }
+            var expired = new List<EndpointView>();
+            var history = new List<EndpointView>();
             foreach (var endpoint in endpoints.Values) {
-                if (endpoint.IsCurrent && !currentKeys.Contains(endpoint.Key)) { endpoint.IsCurrent = false; changed = true; recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]); }
+                Pending item;
+                if (endpoint.IsCurrent) {
+                    if (pending.TryGetValue(endpoint.Key, out item) && item.Current) continue;
+                    endpoint.IsCurrent = false; changed = true; recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]);
+                }
+                // Unverified rows represent a current snapshot only.
+                if (endpoint.Record.Process.StartTimeUtcTicks <= 0 ||
+                    (snapshot.CapturedAtUtc - endpoint.LastSeenUtc).TotalSeconds > HistorySeconds) expired.Add(endpoint);
+                else history.Add(endpoint);
             }
-            // 不可核验身份仅显示当前快照，避免猜测历史归属。
-            foreach (var endpoint in endpoints.Values.Where(e => !e.IsCurrent && (e.Record.Process.StartTimeUtcTicks <= 0 ||
-                (snapshot.CapturedAtUtc - e.LastSeenUtc).TotalSeconds > HistorySeconds)).ToList()) { recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]); RemoveEndpoint(endpoint); changed = true; }
-            var history = endpoints.Values.Where(e => !e.IsCurrent).OrderByDescending(e => e.LastSeenUtc).ToList();
-            foreach (var endpoint in history.Skip(HistoryLimit)) {
-                DateTime expires = endpoint.LastSeenUtc.AddSeconds(HistorySeconds);
-                if (expires > truncatedUntilUtc) truncatedUntilUtc = expires;
-                recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]); RemoveEndpoint(endpoint); changed = true;
+            if (history.Count > HistoryLimit) {
+                foreach (var endpoint in history.OrderByDescending(e => e.LastSeenUtc).Skip(HistoryLimit)) {
+                    DateTime expires = endpoint.LastSeenUtc.AddSeconds(HistorySeconds);
+                    if (expires > truncatedUntilUtc) truncatedUntilUtc = expires;
+                    expired.Add(endpoint);
+                }
+            }
+            foreach (var endpoint in expired) {
+                recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]);
+                RemoveEndpoint(endpoint); changed = true;
             }
             HistoryTruncated = truncatedUntilUtc != DateTime.MinValue && snapshot.CapturedAtUtc <= truncatedUntilUtc;
             foreach (var app in Applications.ToList()) {

@@ -1,0 +1,504 @@
+{
+  "CandidateSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+  "OrdinaryPermissions": true,
+  "Offline": {
+    "Core": 20,
+    "ViewModels": 83,
+    "IconCache": 13,
+    "Layout": 109,
+    "Controller": 35
+  },
+  "SourceLiveAssertions": 51,
+  "FinalExeIntegration": {
+    "Passed": 70,
+    "StressTcpPairs": 512,
+    "FaultCases": [
+      "empty-snapshot",
+      "ui-after-report",
+      "capture-always"
+    ]
+  },
+  "ActualGui": {
+    "Dpi": 168,
+    "Passed": 29,
+    "FocusObservations": [
+      {
+        "Name": "Keyboard focus retention observation",
+        "KeyboardFocusObserved": null
+      },
+      {
+        "Name": "Search keyboard focus observation",
+        "KeyboardFocusObserved": true
+      }
+    ]
+  },
+  "ClipboardPassed": 26,
+  "VerifiedLongPathCharacters": 383,
+  "RefreshComparison": {
+    "SchemaVersion": 1,
+    "GeneratedAtUtc": "2026-12-02T02:55:02.9133593Z",
+    "Passed": true,
+    "Method": "Same offline synthetic fixture against independently loaded real baseline and candidate EXEs. One verified process with 512 unchanged endpoints, second snapshot two seconds later; counts include all INotifyPropertyChanged and collection events after the first sample. Unknown identity probe advances raw epoch while retaining the same PID and endpoint tuple. This is not live collector or CPU evidence.",
+    "Baseline": {
+      "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+      "Result": {
+        "EndpointFixtureCount": 512,
+        "ApplicationNotifications": 0,
+        "ProcessNotifications": 0,
+        "EndpointNotifications": 0,
+        "CollectionNotifications": 0,
+        "LastSeenAccurate": true,
+        "UnknownApplicationReused": true,
+        "UnknownProcessReused": true,
+        "UnknownEndpointReused": true,
+        "UnknownExpansionRetained": true,
+        "UnknownRawEpochStillDistinct": true,
+        "UnknownRemainsUnverified": true
+      }
+    },
+    "Candidate": {
+      "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+      "Result": {
+        "EndpointFixtureCount": 512,
+        "ApplicationNotifications": 0,
+        "ProcessNotifications": 0,
+        "EndpointNotifications": 0,
+        "CollectionNotifications": 0,
+        "LastSeenAccurate": true,
+        "UnknownApplicationReused": true,
+        "UnknownProcessReused": true,
+        "UnknownEndpointReused": true,
+        "UnknownExpansionRetained": true,
+        "UnknownRawEpochStillDistinct": true,
+        "UnknownRemainsUnverified": true
+      }
+    }
+  },
+  "ComparisonRuns": [
+    {
+      "Label": "A1",
+      "Standalone": {
+        "Label": "A1",
+        "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+        "RequestedSeconds": 8,
+        "FirstContentMilliseconds": 219.81,
+        "FirstSnapshotMilliseconds": 366.13,
+        "ExitCode": 0,
+        "ObservedChildren": 0,
+        "SurvivingChildren": 0,
+        "Phases": [
+          {
+            "Name": "foreground",
+            "ElapsedSeconds": 8.4182157,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 136605696.0,
+            "PeakWorkingSetBytes": 127025152.0,
+            "FirstPrivateBytes": 134533120.0,
+            "LastPrivateBytes": 136081408.0
+          },
+          {
+            "Name": "minimized-background",
+            "ElapsedSeconds": 8.3751541,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 143872000.0,
+            "PeakWorkingSetBytes": 132100096.0,
+            "FirstPrivateBytes": 141021184.0,
+            "LastPrivateBytes": 141574144.0
+          }
+        ]
+      },
+      "SearchTimings": [
+        {
+          "Match": false,
+          "Milliseconds": 151.94920000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 240.9049
+        },
+        {
+          "Match": false,
+          "Milliseconds": 179.0619
+        },
+        {
+          "Match": true,
+          "Milliseconds": 251.3821
+        },
+        {
+          "Match": false,
+          "Milliseconds": 169.88070000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 248.2577
+        },
+        {
+          "Match": false,
+          "Milliseconds": 175.1431
+        },
+        {
+          "Match": true,
+          "Milliseconds": 243.15570000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 152.08360000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 242.6776
+        },
+        {
+          "Match": false,
+          "Milliseconds": 166.2156
+        },
+        {
+          "Match": true,
+          "Milliseconds": 257.7473
+        }
+      ],
+      "Filter": {
+        "Passed": true,
+        "Applications": 40,
+        "Current": 4000,
+        "Historical": 12000,
+        "Samples": 48,
+        "MedianMilliseconds": 5.6668,
+        "P95Milliseconds": 7.0922,
+        "MaximumMilliseconds": 7.167800000000001,
+        "GateP95Milliseconds": 100,
+        "Method": "Actual final EXE display projection over synthetic data; repeated all/history/current/empty queries. Excludes debounce, WPF rendering, native capture and mouse-to-display latency."
+      }
+    },
+    {
+      "Label": "B1",
+      "Standalone": {
+        "Label": "B1",
+        "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+        "RequestedSeconds": 8,
+        "FirstContentMilliseconds": 241.5,
+        "FirstSnapshotMilliseconds": 285.42,
+        "ExitCode": 0,
+        "ObservedChildren": 0,
+        "SurvivingChildren": 0,
+        "Phases": [
+          {
+            "Name": "foreground",
+            "ElapsedSeconds": 8.3779371,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 134606848.0,
+            "PeakWorkingSetBytes": 123064320.0,
+            "FirstPrivateBytes": 130592768.0,
+            "LastPrivateBytes": 131936256.0
+          },
+          {
+            "Name": "minimized-background",
+            "ElapsedSeconds": 8.3948492,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 138764288.0,
+            "PeakWorkingSetBytes": 129998848.0,
+            "FirstPrivateBytes": 135716864.0,
+            "LastPrivateBytes": 132091904.0
+          }
+        ]
+      },
+      "SearchTimings": [
+        {
+          "Match": false,
+          "Milliseconds": 177.9162
+        },
+        {
+          "Match": true,
+          "Milliseconds": 222.73180000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 164.2928
+        },
+        {
+          "Match": true,
+          "Milliseconds": 226.0697
+        },
+        {
+          "Match": false,
+          "Milliseconds": 140.8377
+        },
+        {
+          "Match": true,
+          "Milliseconds": 246.7388
+        },
+        {
+          "Match": false,
+          "Milliseconds": 174.0438
+        },
+        {
+          "Match": true,
+          "Milliseconds": 242.73420000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 158.35840000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 234.9231
+        },
+        {
+          "Match": false,
+          "Milliseconds": 174.1377
+        },
+        {
+          "Match": true,
+          "Milliseconds": 252.82610000000003
+        }
+      ],
+      "Filter": {
+        "Passed": true,
+        "Applications": 40,
+        "Current": 4000,
+        "Historical": 12000,
+        "Samples": 48,
+        "MedianMilliseconds": 3.6505,
+        "P95Milliseconds": 4.793200000000001,
+        "MaximumMilliseconds": 4.9465,
+        "GateP95Milliseconds": 100,
+        "Method": "Actual final EXE display projection over synthetic data; repeated all/history/current/empty queries. Excludes debounce, WPF rendering, native capture and mouse-to-display latency."
+      }
+    },
+    {
+      "Label": "B2",
+      "Standalone": {
+        "Label": "B2",
+        "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+        "RequestedSeconds": 8,
+        "FirstContentMilliseconds": 220.9,
+        "FirstSnapshotMilliseconds": 265.1,
+        "ExitCode": 0,
+        "ObservedChildren": 0,
+        "SurvivingChildren": 0,
+        "Phases": [
+          {
+            "Name": "foreground",
+            "ElapsedSeconds": 8.3913437,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 135168000.0,
+            "PeakWorkingSetBytes": 123691008.0,
+            "FirstPrivateBytes": 135168000.0,
+            "LastPrivateBytes": 132374528.0
+          },
+          {
+            "Name": "minimized-background",
+            "ElapsedSeconds": 8.3756367,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 139141120.0,
+            "PeakWorkingSetBytes": 130539520.0,
+            "FirstPrivateBytes": 135892992.0,
+            "LastPrivateBytes": 132083712.0
+          }
+        ]
+      },
+      "SearchTimings": [
+        {
+          "Match": false,
+          "Milliseconds": 174.3872
+        },
+        {
+          "Match": true,
+          "Milliseconds": 219.2157
+        },
+        {
+          "Match": false,
+          "Milliseconds": 166.16240000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 227.2571
+        },
+        {
+          "Match": false,
+          "Milliseconds": 139.5064
+        },
+        {
+          "Match": true,
+          "Milliseconds": 247.5021
+        },
+        {
+          "Match": false,
+          "Milliseconds": 173.5667
+        },
+        {
+          "Match": true,
+          "Milliseconds": 244.5165
+        },
+        {
+          "Match": false,
+          "Milliseconds": 175.11880000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 220.7115
+        },
+        {
+          "Match": false,
+          "Milliseconds": 167.0608
+        },
+        {
+          "Match": true,
+          "Milliseconds": 226.4199
+        }
+      ],
+      "Filter": {
+        "Passed": true,
+        "Applications": 40,
+        "Current": 4000,
+        "Historical": 12000,
+        "Samples": 48,
+        "MedianMilliseconds": 3.6524,
+        "P95Milliseconds": 4.7431,
+        "MaximumMilliseconds": 4.8719,
+        "GateP95Milliseconds": 100,
+        "Method": "Actual final EXE display projection over synthetic data; repeated all/history/current/empty queries. Excludes debounce, WPF rendering, native capture and mouse-to-display latency."
+      }
+    },
+    {
+      "Label": "A2",
+      "Standalone": {
+        "Label": "A2",
+        "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+        "RequestedSeconds": 8,
+        "FirstContentMilliseconds": 219.35,
+        "FirstSnapshotMilliseconds": 372.91,
+        "ExitCode": 0,
+        "ObservedChildren": 0,
+        "SurvivingChildren": 0,
+        "Phases": [
+          {
+            "Name": "foreground",
+            "ElapsedSeconds": 8.3847871,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 137027584.0,
+            "PeakWorkingSetBytes": 127193088.0,
+            "FirstPrivateBytes": 134942720.0,
+            "LastPrivateBytes": 136495104.0
+          },
+          {
+            "Name": "minimized-background",
+            "ElapsedSeconds": 8.3800332,
+            "Samples": 9,
+            "FocusedSamples": 0,
+            "PeakPrivateBytes": 143126528.0,
+            "PeakWorkingSetBytes": 131047424.0,
+            "FirstPrivateBytes": 142995456.0,
+            "LastPrivateBytes": 139988992.0
+          }
+        ]
+      },
+      "SearchTimings": [
+        {
+          "Match": false,
+          "Milliseconds": 171.17440000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 237.9418
+        },
+        {
+          "Match": false,
+          "Milliseconds": 160.2713
+        },
+        {
+          "Match": true,
+          "Milliseconds": 250.6849
+        },
+        {
+          "Match": false,
+          "Milliseconds": 164.1886
+        },
+        {
+          "Match": true,
+          "Milliseconds": 246.7444
+        },
+        {
+          "Match": false,
+          "Milliseconds": 152.6322
+        },
+        {
+          "Match": true,
+          "Milliseconds": 230.83180000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 159.8973
+        },
+        {
+          "Match": true,
+          "Milliseconds": 240.2997
+        },
+        {
+          "Match": false,
+          "Milliseconds": 160.32000000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 245.43730000000002
+        }
+      ],
+      "Filter": {
+        "Passed": true,
+        "Applications": 40,
+        "Current": 4000,
+        "Historical": 12000,
+        "Samples": 48,
+        "MedianMilliseconds": 5.676,
+        "P95Milliseconds": 7.330100000000001,
+        "MaximumMilliseconds": 9.1267,
+        "GateP95Milliseconds": 100,
+        "Method": "Actual final EXE display projection over synthetic data; repeated all/history/current/empty queries. Excludes debounce, WPF rendering, native capture and mouse-to-display latency."
+      }
+    }
+  ],
+  "SustainedRun": {
+    "Label": "sustained",
+    "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+    "RequestedSeconds": 66,
+    "FirstContentMilliseconds": 216.19,
+    "FirstSnapshotMilliseconds": 259.23,
+    "ExitCode": 0,
+    "ObservedChildren": 0,
+    "SurvivingChildren": 0,
+    "Phases": [
+      {
+        "Name": "foreground",
+        "ElapsedSeconds": 66.129097,
+        "Samples": 64,
+        "FocusedSamples": 0,
+        "PeakPrivateBytes": 137457664.0,
+        "PeakWorkingSetBytes": 128417792.0,
+        "FirstPrivateBytes": 134463488.0,
+        "LastPrivateBytes": 133627904.0
+      },
+      {
+        "Name": "minimized-background",
+        "ElapsedSeconds": 66.1230083,
+        "Samples": 64,
+        "FocusedSamples": 0,
+        "PeakPrivateBytes": 137281536.0,
+        "PeakWorkingSetBytes": 128417792.0,
+        "FirstPrivateBytes": 133320704.0,
+        "LastPrivateBytes": 134119424.0
+      }
+    ]
+  },
+  "SustainedRunFinalEvidence": {
+    "Completed": true,
+    "SnapshotsAppliedToVisibleWindow": 47,
+    "LastDisplayedEndpointCount": 2490
+  }
+}

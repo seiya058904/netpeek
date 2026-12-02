@@ -1,0 +1,309 @@
+{
+  "Method": "Four alternating runs per executable. Native table reads use live local connections. History and UI store (without WPF) replay the first complete capture with a fixed clock and one retained historical group. Allocation uses CLR AppDomain Resource Monitoring. Each phase reports 120 measurements. Raw endpoints are never written.",
+  "Runs": [
+    {
+      "Label": "A",
+      "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+      "Result": {
+        "Samples": 120,
+        "Current": 2763,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2758,
+        "MaximumLiveEndpoints": 2764,
+        "Capture": {
+          "MedianMs": 11.5919,
+          "P95Ms": 12.584,
+          "CpuMs": 1343.75,
+          "AllocatedBytes": 684185176,
+          "Gen0": 108,
+          "Gen1": 48,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 1.608,
+          "P95Ms": 2.3006,
+          "CpuMs": 203.125,
+          "AllocatedBytes": 302311328,
+          "Gen0": 48,
+          "Gen1": 23,
+          "Gen2": 0
+        },
+        "StoreApply": {
+          "MedianMs": 0.8681,
+          "P95Ms": 2.0053,
+          "CpuMs": 0,
+          "AllocatedBytes": 120841768,
+          "Gen0": 20,
+          "Gen1": 10,
+          "Gen2": 3
+        }
+      }
+    },
+    {
+      "Label": "B",
+      "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+      "Result": {
+        "Samples": 120,
+        "Current": 2764,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2760,
+        "MaximumLiveEndpoints": 2764,
+        "Capture": {
+          "MedianMs": 8.9145,
+          "P95Ms": 9.7378,
+          "CpuMs": 1015.625,
+          "AllocatedBytes": 381538808,
+          "Gen0": 60,
+          "Gen1": 30,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 0.3263,
+          "P95Ms": 0.4577,
+          "CpuMs": 62.5,
+          "AllocatedBytes": 37083696,
+          "Gen0": 5,
+          "Gen1": 0,
+          "Gen2": 0
+        },
+        "StoreApply": {
+          "MedianMs": 0.6251,
+          "P95Ms": 0.7365,
+          "CpuMs": 109.375,
+          "AllocatedBytes": 52321928,
+          "Gen0": 8,
+          "Gen1": 1,
+          "Gen2": 0
+        }
+      }
+    },
+    {
+      "Label": "B",
+      "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+      "Result": {
+        "Samples": 120,
+        "Current": 2760,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2760,
+        "MaximumLiveEndpoints": 2765,
+        "Capture": {
+          "MedianMs": 8.7923,
+          "P95Ms": 9.9028,
+          "CpuMs": 1000,
+          "AllocatedBytes": 381407648,
+          "Gen0": 60,
+          "Gen1": 30,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 0.3257,
+          "P95Ms": 0.4266,
+          "CpuMs": 46.875,
+          "AllocatedBytes": 37080584,
+          "Gen0": 5,
+          "Gen1": 1,
+          "Gen2": 0
+        },
+        "StoreApply": {
+          "MedianMs": 0.6211,
+          "P95Ms": 0.6927,
+          "CpuMs": 78.125,
+          "AllocatedBytes": 52421536,
+          "Gen0": 8,
+          "Gen1": 1,
+          "Gen2": 0
+        }
+      }
+    },
+    {
+      "Label": "A",
+      "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+      "Result": {
+        "Samples": 120,
+        "Current": 2756,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2756,
+        "MaximumLiveEndpoints": 2759,
+        "Capture": {
+          "MedianMs": 11.1224,
+          "P95Ms": 12.165,
+          "CpuMs": 1328.125,
+          "AllocatedBytes": 683408464,
+          "Gen0": 108,
+          "Gen1": 49,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 1.1922,
+          "P95Ms": 2.2009,
+          "CpuMs": 171.875,
+          "AllocatedBytes": 301880360,
+          "Gen0": 47,
+          "Gen1": 23,
+          "Gen2": 0
+        },
+        "StoreApply": {
+          "MedianMs": 0.8802,
+          "P95Ms": 1.9207,
+          "CpuMs": 62.5,
+          "AllocatedBytes": 120732760,
+          "Gen0": 19,
+          "Gen1": 7,
+          "Gen2": 3
+        }
+      }
+    },
+    {
+      "Label": "B",
+      "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+      "Result": {
+        "Samples": 120,
+        "Current": 2754,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2753,
+        "MaximumLiveEndpoints": 2758,
+        "Capture": {
+          "MedianMs": 8.8289,
+          "P95Ms": 9.9177,
+          "CpuMs": 1046.875,
+          "AllocatedBytes": 380542368,
+          "Gen0": 60,
+          "Gen1": 30,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 0.3306,
+          "P95Ms": 0.4176,
+          "CpuMs": 62.5,
+          "AllocatedBytes": 37055280,
+          "Gen0": 5,
+          "Gen1": 1,
+          "Gen2": 0
+        },
+        "StoreApply": {
+          "MedianMs": 0.6271,
+          "P95Ms": 0.7334,
+          "CpuMs": 62.5,
+          "AllocatedBytes": 52225400,
+          "Gen0": 8,
+          "Gen1": 1,
+          "Gen2": 0
+        }
+      }
+    },
+    {
+      "Label": "A",
+      "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+      "Result": {
+        "Samples": 120,
+        "Current": 2757,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2757,
+        "MaximumLiveEndpoints": 2759,
+        "Capture": {
+          "MedianMs": 11.2139,
+          "P95Ms": 12.0675,
+          "CpuMs": 1296.875,
+          "AllocatedBytes": 683358664,
+          "Gen0": 108,
+          "Gen1": 49,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 1.3315,
+          "P95Ms": 2.8554,
+          "CpuMs": 203.125,
+          "AllocatedBytes": 301947704,
+          "Gen0": 47,
+          "Gen1": 14,
+          "Gen2": 7
+        },
+        "StoreApply": {
+          "MedianMs": 0.8783,
+          "P95Ms": 2.059,
+          "CpuMs": 15.625,
+          "AllocatedBytes": 120794704,
+          "Gen0": 19,
+          "Gen1": 7,
+          "Gen2": 3
+        }
+      }
+    },
+    {
+      "Label": "A",
+      "ExecutableSha256": "6A75FC307FA14C79E1F02A4CC344F49EBBFD5624F68C6D655A028F36B5330B75",
+      "Result": {
+        "Samples": 120,
+        "Current": 2756,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2756,
+        "MaximumLiveEndpoints": 2758,
+        "Capture": {
+          "MedianMs": 11.1168,
+          "P95Ms": 11.8432,
+          "CpuMs": 1312.5,
+          "AllocatedBytes": 683220128,
+          "Gen0": 108,
+          "Gen1": 49,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 1.3341,
+          "P95Ms": 2.9508,
+          "CpuMs": 187.5,
+          "AllocatedBytes": 301879472,
+          "Gen0": 47,
+          "Gen1": 14,
+          "Gen2": 7
+        },
+        "StoreApply": {
+          "MedianMs": 0.8727,
+          "P95Ms": 2.0065,
+          "CpuMs": 62.5,
+          "AllocatedBytes": 120717640,
+          "Gen0": 19,
+          "Gen1": 7,
+          "Gen2": 3
+        }
+      }
+    },
+    {
+      "Label": "B",
+      "ExecutableSha256": "43B6CA2F3D5B08C6C86C2A57DC19B8F50A5C6ACEBB95779B3E5D0C7648AC544B",
+      "Result": {
+        "Samples": 120,
+        "Current": 2758,
+        "RetainedHistory": 2049,
+        "MinimumLiveEndpoints": 2755,
+        "MaximumLiveEndpoints": 2758,
+        "Capture": {
+          "MedianMs": 8.7153,
+          "P95Ms": 10.6967,
+          "CpuMs": 1031.25,
+          "AllocatedBytes": 380544584,
+          "Gen0": 60,
+          "Gen1": 30,
+          "Gen2": 0
+        },
+        "HistoryPublication": {
+          "MedianMs": 0.3255,
+          "P95Ms": 0.3979,
+          "CpuMs": 46.875,
+          "AllocatedBytes": 37064848,
+          "Gen0": 5,
+          "Gen1": 1,
+          "Gen2": 0
+        },
+        "StoreApply": {
+          "MedianMs": 0.619,
+          "P95Ms": 0.7257,
+          "CpuMs": 78.125,
+          "AllocatedBytes": 52307696,
+          "Gen0": 8,
+          "Gen1": 1,
+          "Gen2": 0
+        }
+      }
+    }
+  ]
+}

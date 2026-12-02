@@ -198,13 +198,16 @@ try {
         if (-not $connect.Wait(10000)) { throw 'Requested external TCP probe timed out.' }
         $local = $external.Client.LocalEndPoint
         $remote = $external.Client.RemoteEndPoint
+        # A dual-mode TcpClient can expose mapped addresses for a Windows IPv4 table row.
+        $localAddress = if ($local.Address.IsIPv4MappedToIPv6) { $local.Address.MapToIPv4().ToString() } else { $local.Address.ToString() }
+        $remoteAddress = if ($remote.Address.IsIPv4MappedToIPv6) { $remote.Address.MapToIPv4().ToString() } else { $remote.Address.ToString() }
         $externalSnapshot = Get-Snapshot 'external'
         $externalSystemRows = @(Get-NetTCPConnection -OwningProcess $PID -LocalPort $local.Port -ErrorAction Stop)
         $externalSystemRows | Select-Object LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputDirectory ($runId + '_system_external.json')) -Encoding UTF8
-        $externalSystem = @($externalSystemRows | Where-Object { $_.LocalAddress -eq $local.Address.ToString() -and $_.RemoteAddress -eq $remote.Address.ToString() -and $_.RemotePort -eq $remote.Port })
-        $externalOurs = @(Find-Endpoint $externalSnapshot 'TCP' $local.Address.ToString() $local.Port $PID)
+        $externalSystem = @($externalSystemRows | Where-Object { $_.LocalAddress -eq $localAddress -and $_.RemoteAddress -eq $remoteAddress -and $_.RemotePort -eq $remote.Port })
+        $externalOurs = @(Find-Endpoint $externalSnapshot 'TCP' $localAddress $local.Port $PID)
         Assert-Check ($externalSystem.Count -eq 1 -and $externalSystem[0].State.ToString() -eq 'Established') 'External system connection' ($ExternalHost + ' -> ' + $remote.ToString() + '; system=' + ($externalSystemRows | Select-Object LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess | ConvertTo-Json -Compress))
-        Assert-Check ($externalOurs.Count -eq 1 -and $externalOurs[0].RemoteAddress -eq $remote.Address.ToString() -and $externalOurs[0].RemotePort -eq $remote.Port -and $externalOurs[0].State -eq 'ESTABLISHED') 'External tuple/PID/state' ($local.ToString() + ' -> ' + $remote.ToString())
+        Assert-Check ($externalOurs.Count -eq 1 -and $externalOurs[0].RemoteAddress -eq $remoteAddress -and $externalOurs[0].RemotePort -eq $remote.Port -and $externalOurs[0].State -eq 'ESTABLISHED') 'External tuple/PID/state' ($local.ToString() + ' -> ' + $remote.ToString())
         $external.Dispose()
     }
     if ($LiveSockets) {

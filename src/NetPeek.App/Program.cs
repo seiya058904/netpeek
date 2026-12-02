@@ -151,18 +151,35 @@ namespace NetPeek
         private readonly Thread thread;
         private volatile bool stopping;
         private NetworkSnapshot latest;
+        private List<Observation> latestHistory;
+        private bool historyTruncated;
         private readonly CaptureHistory history = new CaptureHistory();
         private long sequence;
         private readonly string testFault;
-        public CollectionLoop(string explicitTestFault = null) { testFault = explicitTestFault; thread = new Thread(Run) { IsBackground = true, Name = "NetPeek connection sampler" }; thread.Start(); }
+        private readonly Action onPublished;
+        public CollectionLoop(string explicitTestFault, Action published)
+        {
+            testFault = explicitTestFault; onPublished = published;
+            thread = new Thread(Run) { IsBackground = true, Name = "NetPeek connection sampler" };
+            thread.Start();
+        }
         public void Request() { if (!stopping) { try { wake.Set(); } catch (ObjectDisposedException) { } } }
         public bool Read(long previous, out long version, out NetworkSnapshot snapshot, out List<Observation> observations, out bool truncated)
         {
             lock (gate) {
-                version = sequence; snapshot = latest; observations = null; truncated = history.Truncated;
+                version = sequence; snapshot = latest; observations = null; truncated = historyTruncated;
                 if (latest == null || previous == sequence) return false;
-                observations = history.Snapshot(); return true;
+                observations = latestHistory; return true;
             }
+        }
+        private void Publish(NetworkSnapshot snapshot)
+        {
+            List<Observation> observed = history.AcceptOwned(snapshot);
+            bool truncated = history.Truncated;
+            lock (gate) {
+                latest = snapshot; latestHistory = observed; historyTruncated = truncated; sequence++;
+            }
+            if (!stopping) onPublished();
         }
         private void Run()
         {
@@ -175,7 +192,7 @@ namespace NetPeek
                             snapshot = testFault == "empty-snapshot" ? new NetworkSnapshot { IsComplete = true, CapturedAtUtc = DateTime.UtcNow } : collector.Capture();
                         }
                         catch (Exception ex) { snapshot = new NetworkSnapshot { CapturedAtUtc = DateTime.UtcNow, IsComplete = false, Endpoints = new List<EndpointRecord>(), Warnings = new List<string> { "无法读取系统连接表：" + ex.Message } }; }
-                        lock (gate) { history.Accept(snapshot); latest = snapshot; sequence++; }
+                        Publish(snapshot);
                         if (stopping) break;
                         wake.WaitOne(1500);
                     }

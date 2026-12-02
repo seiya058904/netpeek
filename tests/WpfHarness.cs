@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Globalization;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -22,7 +24,8 @@ using System.Windows.Threading;
 internal static partial class WpfHarness
 {
     private static string target, destination, mode;
-    private static int seconds, repetitions, fixturePid, phaseIndex, repetition;
+    private static int seconds, repetitions, fixturePid, fixtureEndpointCount, phaseIndex, repetition;
+    private static readonly List<object> searchTimings = new List<object>();
     private static Window window;
     private static Dispatcher dispatcher;
     private static DispatcherTimer timer;
@@ -71,7 +74,7 @@ internal static partial class WpfHarness
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)] public string Name;
     }
     private sealed class ProcessSample {
-        public int Id; public long StartTicks; public double CpuSeconds; public long WorkingSetBytes, PrivateBytes;
+        public int Id; public long StartTicks; public double CpuSeconds; public ulong CpuCycles; public long WorkingSetBytes, PrivateBytes;
     }
     private sealed class Sample {
         public string TimestampUtc; public long Tick; public List<ProcessSample> Processes; public bool AppIsForeground;
@@ -80,8 +83,11 @@ internal static partial class WpfHarness
     }
     [STAThread] public static int Main(string[] args)
     {
-        if (args.Length != 6) { Console.Error.WriteLine("WpfHarness TARGET REPORT MODE SECONDS RUNS FIXTURE_PID"); return 2; }
+        if (args.Length == 5 && args[0] == "--capture-summary")
+            return CaptureSummaryWorker(args[1], args[2], args[3], Int32.Parse(args[4]));
+        if (args.Length != 7) { Console.Error.WriteLine("WpfHarness TARGET REPORT MODE SECONDS RUNS FIXTURE_PID FIXTURE_ENDPOINT_COUNT"); return 2; }
         target=Path.GetFullPath(args[0]); destination=Path.GetFullPath(args[1]); mode=args[2]; seconds=Int32.Parse(args[3]); repetitions=Int32.Parse(args[4]); fixturePid=Int32.Parse(args[5]);
+        fixtureEndpointCount=Int32.Parse(args[6]);
         Directory.CreateDirectory(Path.GetDirectoryName(destination));
         dispatcher=Dispatcher.CurrentDispatcher;
         timer=new DispatcherTimer(DispatcherPriority.Background) { Interval=TimeSpan.FromMilliseconds(200) };
@@ -105,8 +111,8 @@ internal static partial class WpfHarness
                 ProcessId=Process.GetCurrentProcess().Id,Mode=mode,SampleSeconds=seconds,RequestedRuns=repetitions,FixtureProcessId=fixturePid,
                 LogicalProcessors=Environment.ProcessorCount,OSVersion=Environment.OSVersion.Version.ToString(),
                 Success=completed && failure==null && productExit==0,ProductExitCode=productExit,Failure=failure,OwnWindowDisplay=ownWindowDisplay,
-                Method="Unchanged real EXE Program.Main runs inside a common test-owned WPF process. Measurements include identical test-host and in-process sampler overhead; they are not standalone EXE footprints. Real endpoint table snapshots bracket samples. WPF bindings/control events manipulate only this host's actual UI. Expansion response is property assignment through UpdateLayout and dispatcher ContextIdle; it is not mouse-to-display latency.",
-                Runs=runs,InvalidRuns=invalidRuns,Expansion=expansion,GuiChecks=guiChecks,WindowStateEvents=windowStateEvents,CompletedAtUtc=DateTime.UtcNow.ToString("o")
+                Method="Unchanged real EXE Program.Main runs inside a common test-owned WPF process. Measurements include identical test-host and in-process sampler overhead; they are not standalone EXE footprints. Real endpoint table snapshots bracket samples and are parsed in a short-lived worker. WPF bindings/control events manipulate only this host's actual UI. Expansion response is property assignment through UpdateLayout and dispatcher ContextIdle; it is not mouse-to-display latency.",
+                Runs=runs,InvalidRuns=invalidRuns,Expansion=expansion,GuiChecks=guiChecks,SearchTimings=searchTimings,WindowStateEvents=windowStateEvents,CompletedAtUtc=DateTime.UtcNow.ToString("o")
             });
         }
         return completed && failure==null && productExit==0 ? 0 : 1;
@@ -134,6 +140,7 @@ internal static partial class WpfHarness
             }
             if ((DateTime.UtcNow-initialized).TotalSeconds<5) return;
             if(mode=="clipboard") {busy=true;RunClipboard();return;}
+            if(mode=="search") {busy=true;TimeSearch(0);return;}
             if(mode=="dpi") {busy=true;RunMinimumWindow();return;}
             if (mode=="gui") { busy=true; RunMinimumWindow(); return; }
             if (mode!="benchmark") throw new ArgumentException("Unknown harness mode.");
@@ -158,6 +165,43 @@ internal static partial class WpfHarness
         } catch(Exception error) { Fail(error); }
     }
     private static object Get(object value,string property) { return value.GetType().GetProperty(property).GetValue(value,null); }
+    private static void TimeSearch(int attempt)
+    {
+        if (fixturePid <= 0) throw new InvalidOperationException("Search benchmark requires a live fixture.");
+        var list = (ListBox)window.FindName("AppList");
+        var box = (TextBox)window.FindName("SearchBox");
+        var items = (INotifyCollectionChanged)list.Items;
+        bool expectMatch = attempt % 2 != 0;
+        var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        NotifyCollectionChangedEventHandler changed = null;
+        var clock = new Stopwatch();
+        changed = delegate {
+            items.CollectionChanged -= changed;
+            dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(delegate {
+                timeout.Stop();
+                try {
+                    if (expectMatch) {
+                        var grid = Visuals(list).OfType<DataGrid>().SingleOrDefault(g => g.IsVisible);
+                        if (list.Items.Count != 1 || list.Items[0] != fixtureApplication || grid == null || grid.Items.Count != fixtureEndpointCount)
+                            throw new InvalidOperationException("Search did not render the complete matching fixture.");
+                    } else if (list.Items.Count != 0 || !((FrameworkElement)window.FindName("EmptyPanel")).IsVisible) {
+                        throw new InvalidOperationException("Search did not render the expected empty state.");
+                    }
+                    if (attempt >= 2) searchTimings.Add(new { Match = expectMatch, Milliseconds = clock.Elapsed.TotalMilliseconds });
+                    if (attempt < 13) TimeSearch(attempt + 1);
+                    else { completed = true; Click("ExitButton"); }
+                } catch (Exception error) { Fail(error); }
+            }));
+        };
+        timeout.Tick += delegate {
+            timeout.Stop(); items.CollectionChanged -= changed;
+            Fail(new TimeoutException("Search did not publish a new visible result within four seconds."));
+        };
+        timeout.Start();
+        items.CollectionChanged += changed;
+        clock.Start();
+        box.Text = expectMatch ? "pid:" + fixturePid.ToString(CultureInfo.InvariantCulture) : "__netpeek_no_match_search_probe__";
+    }
     private static void CaptureOwnDisplay()
     {
         var scale=PresentationSource.FromVisual(window).CompositionTarget.TransformToDevice;
@@ -216,7 +260,8 @@ internal static partial class WpfHarness
                 int targetRows=targetGrids.Sum(g=>Visuals(g).OfType<DataGridRow>().Count());
                 int currentEndpoints=Items(Get(Items(Get(fixtureApplication,"Processes")).Single(p=>Convert.ToInt32(Get(Get(p,"Identity"),"ProcessId"))==fixturePid),"Endpoints")).Count(x=>(bool)Get(x,"IsCurrent"));
                 expansion.Add(new {Attempt=attempt+1,Milliseconds=clock.Elapsed.TotalMilliseconds,ExpandedApplications=list.Items.Count,RealizedDataGrids=gridCount,RealizedRows=rows,TargetVisibleDataGrids=targetGrids.Count,TargetRealizedRows=targetRows,TargetCurrentEndpointCount=currentEndpoints,Kind="warm re-expansion after explicit shared warmup"});
-                if(targetGrids.Count!=1 || targetRows==0 || currentEndpoints!=513) throw new InvalidOperationException("Controlled expansion must realize one actual 513-endpoint fixture grid.");
+                if(targetGrids.Count!=1 || targetRows==0 || currentEndpoints!=fixtureEndpointCount)
+                    throw new InvalidOperationException("Controlled expansion must realize exactly one grid for all " + fixtureEndpointCount + " fixture endpoints.");
                 if(attempt<2) {
                     ExpandControlledFixture(false);
                     dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(delegate { ExpandMeasured(attempt+1); }));
@@ -252,13 +297,18 @@ internal static partial class WpfHarness
                 while(duration.Elapsed.TotalSeconds<seconds) { Thread.Sleep(1000); samples.Add(Capture()); }
                 object after=CaptureSummary(phase+"_"+run+"_after");
                 double cpu=0;
+                ulong cycles=0;
                 for(int i=1;i<samples.Count;i++) foreach(var p in samples[i].Processes) {
                     var previous=samples[i-1].Processes.FirstOrDefault(x=>x.Id==p.Id && x.StartTicks==p.StartTicks);
-                    if(previous!=null) cpu+=Math.Max(0.0,p.CpuSeconds-previous.CpuSeconds);
+                    if(previous!=null) {
+                        cpu+=Math.Max(0.0,p.CpuSeconds-previous.CpuSeconds);
+                        if(p.CpuCycles>=previous.CpuCycles) cycles+=p.CpuCycles-previous.CpuCycles;
+                    }
                 }
                 double elapsed=(samples.Last().Tick-samples.First().Tick)/(double)Stopwatch.Frequency;
                 bool validState=samples.All(x=>phase=="background" ? x.WindowMinimized : x.WindowVisible && !x.WindowMinimized);
-                object measurement=new {Phase=phase,WindowStateValid=validState,ExpectedWindowState=phase=="background" ? "minimized" : "visible and not minimized",VisibleSamples=samples.Count(x=>x.WindowVisible),MinimizedSamples=samples.Count(x=>x.WindowMinimized),ElapsedSeconds=elapsed,CpuSeconds=cpu,CpuPercentOfMachine=100*cpu/elapsed/Environment.ProcessorCount,CpuPercentOfOneCore=100*cpu/elapsed,
+                if(cycles==0) throw new InvalidOperationException("Process cycle counter did not advance.");
+                object measurement=new {Phase=phase,WindowStateValid=validState,ExpectedWindowState=phase=="background" ? "minimized" : "visible and not minimized",VisibleSamples=samples.Count(x=>x.WindowVisible),MinimizedSamples=samples.Count(x=>x.WindowMinimized),ElapsedSeconds=elapsed,CpuSeconds=cpu,CpuCycles=cycles,CpuCyclesPerSecond=cycles/elapsed,CpuPercentOfMachine=100*cpu/elapsed/Environment.ProcessorCount,CpuPercentOfOneCore=100*cpu/elapsed,
                     AverageWorkingSetBytes=samples.Average(x=>(double)x.WorkingSetBytes),PeakWorkingSetBytes=samples.Max(x=>x.WorkingSetBytes),AveragePrivateBytes=samples.Average(x=>(double)x.PrivateBytes),PeakPrivateBytes=samples.Max(x=>x.PrivateBytes),ForegroundSamples=samples.Count(x=>x.AppIsForeground),SampleCount=samples.Count,Samples=samples};
                 dispatcher.BeginInvoke(new Action(delegate {
                     if(!validState) {
@@ -280,7 +330,27 @@ internal static partial class WpfHarness
     private static object CaptureSummary(string suffix)
     {
         string path=Path.Combine(Path.GetDirectoryName(destination),Path.GetFileNameWithoutExtension(destination)+"_"+suffix+"_snapshot.json");
-        using(var process=Process.Start(new ProcessStartInfo(target,"--snapshot \""+path+"\"") {UseShellExecute=false,CreateNoWindow=true})) {
+        string summaryPath = path + ".summary";
+        string arguments = String.Format(CultureInfo.InvariantCulture, "--capture-summary \"{0}\" \"{1}\" \"{2}\" {3}", target, path, summaryPath, fixturePid);
+        using (var worker = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, arguments) { UseShellExecute = false, CreateNoWindow = true })) {
+            if (!worker.WaitForExit(40000)) { worker.Kill(); throw new TimeoutException("Snapshot summary worker timed out."); }
+            if (worker.ExitCode != 0) throw new InvalidOperationException("Snapshot summary worker failed with exit " + worker.ExitCode + ".");
+        }
+        return new JavaScriptSerializer().DeserializeObject(File.ReadAllText(summaryPath));
+    }
+    private static int CaptureSummaryWorker(string executable, string path, string summaryPath, int pid)
+    {
+        try {
+            Write(summaryPath, ReadSnapshot(executable, path, pid));
+            return 0;
+        } catch (Exception error) {
+            Write(summaryPath, new { Failure = error.Message });
+            return 1;
+        }
+    }
+    private static object ReadSnapshot(string executable, string path, int pid)
+    {
+        using(var process=Process.Start(new ProcessStartInfo(executable,"--snapshot \""+path+"\"") {UseShellExecute=false,CreateNoWindow=true})) {
             if(!process.WaitForExit(30000)) {process.Kill();throw new TimeoutException("Snapshot child timeout.");}
             if(process.ExitCode!=0) throw new InvalidOperationException("Snapshot child failed.");
         }
@@ -289,7 +359,7 @@ internal static partial class WpfHarness
         if(!(bool)data["IsComplete"]) throw new InvalidOperationException("Incomplete network tables.");
         var endpoints=((IEnumerable)data["Endpoints"]).Cast<Dictionary<string,object>>().ToList();
         var processes=endpoints.Select(x=>(Dictionary<string,object>)x["Process"]).ToList();
-        return new {RawSnapshot=path,CapturedAtUtc=data["CapturedAtUtc"],EndpointCount=endpoints.Count,ApplicationCount=processes.Select(x=>x["AppKey"]).Distinct().Count(),ProcessCount=processes.Select(x=>x["InstanceId"]).Distinct().Count(),FixtureEndpointCount=processes.Count(x=>Convert.ToInt32(x["ProcessId"])==fixturePid)};
+        return new {RawSnapshot=path,CapturedAtUtc=data["CapturedAtUtc"],EndpointCount=endpoints.Count,ApplicationCount=processes.Select(x=>x["AppKey"]).Distinct().Count(),ProcessCount=processes.Select(x=>x["InstanceId"]).Distinct().Count(),FixtureEndpointCount=processes.Count(x=>Convert.ToInt32(x["ProcessId"])==pid)};
     }
     private static Sample Capture()
     {
@@ -303,7 +373,14 @@ internal static partial class WpfHarness
         } finally {CloseHandle(snapshot);}
         bool changed; do {changed=false;foreach(var p in relations) if(ids.Contains(p.Value)&&ids.Add(p.Key)) changed=true;} while(changed);
         var rows=new List<ProcessSample>();
-        foreach(int id in ids) try {using(var p=Process.GetProcessById(id)) rows.Add(new ProcessSample {Id=id,StartTicks=p.StartTime.ToUniversalTime().Ticks,CpuSeconds=p.TotalProcessorTime.TotalSeconds,WorkingSetBytes=p.WorkingSet64,PrivateBytes=p.PrivateMemorySize64});} catch {if(id==own) throw;}
+        foreach(int id in ids) try {
+            using(var p=Process.GetProcessById(id)) {
+                ulong cycles;
+                if(!QueryProcessCycleTime(p.Handle,out cycles)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+                rows.Add(new ProcessSample {Id=id,StartTicks=p.StartTime.ToUniversalTime().Ticks,CpuSeconds=p.TotalProcessorTime.TotalSeconds,
+                    CpuCycles=cycles,WorkingSetBytes=p.WorkingSet64,PrivateBytes=p.PrivateMemorySize64});
+            }
+        } catch {if(id==own) throw;}
         uint foreground; GetWindowThreadProcessId(GetForegroundWindow(),out foreground);
         return new Sample {TimestampUtc=DateTime.UtcNow.ToString("o"),Tick=Stopwatch.GetTimestamp(),Processes=rows,AppIsForeground=foreground==own,WindowVisible=IsWindowVisible(ownWindowHandle),WindowMinimized=IsIconic(ownWindowHandle),WorkingSetBytes=rows.Sum(x=>x.WorkingSetBytes),PrivateBytes=rows.Sum(x=>x.PrivateBytes)};
     }
@@ -312,6 +389,9 @@ internal static partial class WpfHarness
         yield return root;
         for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++) foreach(var item in Visuals(VisualTreeHelper.GetChild(root,i))) yield return item;
     }
+    [DllImport("kernel32.dll", SetLastError=true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryProcessCycleTime(IntPtr process, out ulong cycles);
     private static void SaveImage(string name)
     {
         window.UpdateLayout();

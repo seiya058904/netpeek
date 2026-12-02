@@ -8,6 +8,12 @@ namespace NetPeek.Core
 {
     internal sealed class NativeTables : ITableSource
     {
+        private const int InsufficientBuffer = 122;
+        private const int MaximumTableBytes = 64 * 1024 * 1024;
+        private const int MaximumRetainedBytes = 256 * 1024;
+        private byte[] scratch = new byte[4096];
+        private static readonly string[] TcpStates = { "UNKNOWN", "CLOSED", "LISTEN", "SYN_SENT", "SYN_RECEIVED", "ESTABLISHED", "FIN_WAIT_1", "FIN_WAIT_2", "CLOSE_WAIT", "CLOSING", "LAST_ACK", "TIME_WAIT", "DELETE_TCB" };
+
         [StructLayout(LayoutKind.Sequential)] internal struct Tcp4Row { internal uint State, LocalAddress, LocalPort, RemoteAddress, RemotePort, Pid; }
         [StructLayout(LayoutKind.Sequential)] internal struct Udp4Row { internal uint LocalAddress, LocalPort, Pid; }
         [StructLayout(LayoutKind.Sequential)] internal struct Tcp6Row
@@ -30,22 +36,35 @@ namespace NetPeek.Core
         }
         public List<EndpointRecord> Read(bool tcp, bool ipv6)
         {
-            int required = 0;
-            uint result = ReadTable(tcp, ipv6, IntPtr.Zero, ref required);
-            if (result != 0 && result != 122) throw new Win32Exception((int)result);
+            // The collector serializes all four reads. Reuse one bounded buffer,
+            // and allocate unusually large tables only for the duration of their read.
+            int required = scratch.Length;
             for (int attempt = 0; attempt < 5; attempt++)
             {
-                if (required < 4 || required > 64 * 1024 * 1024) throw new InvalidOperationException("端点表大小超出安全范围");
-                int allocated = required;
-                IntPtr buffer = Marshal.AllocHGlobal(allocated);
+                if (required < 4 || required > MaximumTableBytes) throw new InvalidOperationException("端点表大小超出安全范围");
+                GCHandle pinned = default(GCHandle);
+                IntPtr buffer = IntPtr.Zero;
                 try
                 {
-                    result = ReadTable(tcp, ipv6, buffer, ref required);
-                    if (result == 122) continue;
+                    if (required <= MaximumRetainedBytes) {
+                        if (required > scratch.Length) scratch = new byte[Math.Min(MaximumRetainedBytes, Math.Max(scratch.Length * 2, required))];
+                        pinned = GCHandle.Alloc(scratch, GCHandleType.Pinned);
+                        buffer = pinned.AddrOfPinnedObject();
+                        required = scratch.Length;
+                    } else {
+                        buffer = Marshal.AllocHGlobal(required);
+                    }
+                    int allocated = required;
+                    uint result = ReadTable(tcp, ipv6, buffer, ref required);
+                    if (result == InsufficientBuffer) continue;
                     if (result != 0) throw new Win32Exception((int)result);
-                    return Decode(buffer, allocated, tcp, ipv6);
+                    if (required > allocated) throw new InvalidOperationException("端点表大小超出缓冲区");
+                    return Decode(buffer, required, tcp, ipv6);
                 }
-                finally { Marshal.FreeHGlobal(buffer); }
+                finally {
+                    if (pinned.IsAllocated) pinned.Free();
+                    else if (buffer != IntPtr.Zero) Marshal.FreeHGlobal(buffer);
+                }
             }
             throw new InvalidOperationException("端点表持续变化，已达到重试次数；稍后自动重试");
         }
@@ -65,10 +84,10 @@ namespace NetPeek.Core
                 if (tcp && !ipv6)
                 {
                     Tcp4Row row = (Tcp4Row)Marshal.PtrToStructure(ptr, rowType);
-                    endpoint.LocalAddress = new IPAddress(BitConverter.GetBytes(row.LocalAddress)).ToString();
+                    endpoint.LocalAddress = new IPAddress(row.LocalAddress).ToString();
                     endpoint.LocalPort = DecodePort(row.LocalPort);
                     endpoint.State = TcpState(row.State);
-                    if (row.State != 2) { endpoint.RemoteAddress = new IPAddress(BitConverter.GetBytes(row.RemoteAddress)).ToString(); endpoint.RemotePort = DecodePort(row.RemotePort); }
+                    if (row.State != 2) { endpoint.RemoteAddress = new IPAddress(row.RemoteAddress).ToString(); endpoint.RemotePort = DecodePort(row.RemotePort); }
                     pid = row.Pid;
                 }
                 else if (tcp)
@@ -85,7 +104,7 @@ namespace NetPeek.Core
                 else if (!ipv6)
                 {
                     Udp4Row row = (Udp4Row)Marshal.PtrToStructure(ptr, rowType);
-                    endpoint.LocalAddress = new IPAddress(BitConverter.GetBytes(row.LocalAddress)).ToString();
+                    endpoint.LocalAddress = new IPAddress(row.LocalAddress).ToString();
                     endpoint.LocalPort = DecodePort(row.LocalPort);
                     pid = row.Pid;
                 }
@@ -104,8 +123,7 @@ namespace NetPeek.Core
         internal static int DecodePort(uint port) { return (int)(((port & 255U) << 8) | ((port >> 8) & 255U)); }
         private static string TcpState(uint state)
         {
-            string[] states = { "UNKNOWN", "CLOSED", "LISTEN", "SYN_SENT", "SYN_RECEIVED", "ESTABLISHED", "FIN_WAIT_1", "FIN_WAIT_2", "CLOSE_WAIT", "CLOSING", "LAST_ACK", "TIME_WAIT", "DELETE_TCB" };
-            return state < states.Length ? states[state] : "UNKNOWN(" + state + ")";
+            return state < TcpStates.Length ? TcpStates[state] : "UNKNOWN(" + state + ")";
         }
     }
 }

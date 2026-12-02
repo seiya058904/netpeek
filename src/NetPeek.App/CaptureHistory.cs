@@ -26,26 +26,47 @@ namespace NetPeek
         public void Accept(NetworkSnapshot snapshot)
         {
             if (snapshot == null || !snapshot.IsComplete) return;
-            lock (gate)
-            {
-                HashSet<string> current = new HashSet<string>();
-                foreach (EndpointRecord record in snapshot.Endpoints)
-                {
-                    current.Add(record.Key);
-                    observations[record.Key] = new Observation { Record = CopyRecord(record), LastSeenUtc = snapshot.CapturedAtUtc };
-                }
-                // 不可核验身份仅显示当前快照，避免猜测历史归属。
-                foreach (string key in observations.Where(p => !current.Contains(p.Key) &&
-                    (p.Value.Record.Process.StartTimeUtcTicks <= 0 || (snapshot.CapturedAtUtc - p.Value.LastSeenUtc).TotalSeconds > HistorySeconds)).Select(p => p.Key).ToList()) observations.Remove(key);
-                var history = observations.Where(p => !current.Contains(p.Key)).OrderByDescending(p => p.Value.LastSeenUtc).ToList();
-                foreach (var entry in history.Skip(HistoryLimit)) {
-                    DateTime expires = entry.Value.LastSeenUtc.AddSeconds(HistorySeconds);
-                    if (expires > truncatedUntilUtc) truncatedUntilUtc = expires;
-                    observations.Remove(entry.Key);
-                }
-                // A later small/empty sample cannot restore records already discarded.
-                truncated = truncatedUntilUtc != DateTime.MinValue && snapshot.CapturedAtUtc <= truncatedUntilUtc;
+            lock (gate) { Advance(snapshot, false); }
+        }
+
+        // Native captures are owned by the sampler. It publishes them and the historical
+        // observations read-only. Public callers still receive and supply defensive copies.
+        internal List<Observation> AcceptOwned(NetworkSnapshot snapshot)
+        {
+            if (snapshot == null || !snapshot.IsComplete) return null;
+            lock (gate) { return Advance(snapshot, true); }
+        }
+
+        private List<Observation> Advance(NetworkSnapshot snapshot, bool owned)
+        {
+            var current = new HashSet<string>(StringComparer.Ordinal);
+            foreach (EndpointRecord record in snapshot.Endpoints) {
+                current.Add(record.Key);
+                observations[record.Key] = new Observation { Record = owned ? record : CopyRecord(record), LastSeenUtc = snapshot.CapturedAtUtc };
             }
+            var expired = new List<string>();
+            var history = new List<Observation>();
+            foreach (var entry in observations) {
+                if (current.Contains(entry.Key)) continue;
+                // 不可核验身份仅显示当前快照，避免猜测历史归属。
+                if (entry.Value.Record.Process.StartTimeUtcTicks <= 0 ||
+                    (snapshot.CapturedAtUtc - entry.Value.LastSeenUtc).TotalSeconds > HistorySeconds) expired.Add(entry.Key);
+                else history.Add(entry.Value);
+            }
+            foreach (string key in expired) observations.Remove(key);
+            if (history.Count > HistoryLimit) {
+                // Preserve existing insertion order for equal timestamps at the cutoff.
+                var discarded = new HashSet<Observation>(history.OrderByDescending(o => o.LastSeenUtc).Skip(HistoryLimit));
+                foreach (var dropped in discarded) {
+                    DateTime expires = dropped.LastSeenUtc.AddSeconds(HistorySeconds);
+                    if (expires > truncatedUntilUtc) truncatedUntilUtc = expires;
+                    observations.Remove(dropped.Record.Key);
+                }
+                history.RemoveAll(discarded.Contains);
+            }
+            // A later small/empty sample cannot restore records already discarded.
+            truncated = truncatedUntilUtc != DateTime.MinValue && snapshot.CapturedAtUtc <= truncatedUntilUtc;
+            return history;
         }
 
         public List<Observation> Snapshot()

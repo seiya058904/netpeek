@@ -98,11 +98,15 @@ internal static class CoreTests
         internal int FailCount;
         internal int Calls;
         internal bool IncludeRows;
+        internal int RowsPerTable = 1;
         public List<EndpointRecord> Read(bool tcp, bool ipv6)
         {
             Calls++; if (Calls <= FailCount) throw new InvalidOperationException("injected table failure");
             List<EndpointRecord> result = new List<EndpointRecord>();
-            if (IncludeRows) result.Add(new EndpointRecord { Protocol = tcp ? "TCP" : "UDP", AddressFamily = ipv6 ? "IPv6" : "IPv4", LocalAddress = "127.0.0.1", LocalPort = 1234, State = tcp ? "LISTEN" : "BOUND", Process = new ProcessIdentity { ProcessId = 999 } });
+            if (IncludeRows) {
+                for (int i = 0; i < RowsPerTable; i++)
+                    result.Add(new EndpointRecord { Protocol = tcp ? "TCP" : "UDP", AddressFamily = ipv6 ? "IPv6" : "IPv4", LocalAddress = "127.0.0.1", LocalPort = 1234, State = tcp ? "LISTEN" : "BOUND", Process = new ProcessIdentity { ProcessId = 999 } });
+            }
             return result;
         }
     }
@@ -125,6 +129,13 @@ internal static class CoreTests
         {
             NetworkSnapshot partial = collector.Capture();
             Check(!partial.IsComplete && partial.Warnings.Count == 1 && partial.Endpoints.Count == 3, "single table failure preserves successful table rows");
+        }
+        using (var collector = new NetworkCollector(new FakeTables { IncludeRows = true, RowsPerTable = 1024 }, new FakeProcesses()))
+        {
+            var rows = collector.Capture().Endpoints;
+            Check(rows.Select(e => e.Key).Distinct().Count() == 4096 &&
+                rows[1].Key == rows[0].Key + "|2" && rows[1023].Key == rows[0].Key + "|1024" &&
+                rows[1025].Key == rows[1024].Key + "|2", "repeated tuples preserve every row and independent per-table ordinal keys");
         }
         NetworkCollector disposed = new NetworkCollector(); disposed.Dispose(); disposed.Dispose();
         bool threw = false; try { disposed.Capture(); } catch (ObjectDisposedException) { threw = true; }

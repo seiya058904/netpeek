@@ -1,10 +1,11 @@
 ﻿param(
     [Parameter(Mandatory=$true)][string]$Executable,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
-    [ValidateSet('benchmark','gui','dpi','clipboard')][string]$Mode='benchmark',
+    [ValidateSet('benchmark','gui','dpi','clipboard','search')][string]$Mode='benchmark',
     [ValidateRange(5,120)][int]$SampleSeconds=15,
     [ValidateRange(1,5)][int]$Runs=3,
     [int]$FixtureProcessId=0,
+    [ValidateRange(1,2049)][int]$FixtureEndpointCount=513,
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label='current'
 )
 $ErrorActionPreference='Stop'
@@ -29,7 +30,7 @@ $inputFingerprint | Set-Content -LiteralPath $fingerprintPath -Encoding UTF8
 Copy-Item -LiteralPath ($Executable+'.config') -Destination ($harness+'.config')
 $tag=[DateTime]::UtcNow.ToString('yyyyMMdd_HHmmss_fff')+'_'+$Label
 $reportPath=Join-Path $OutputDirectory ($tag+'_harness.json')
-$hostProcess=Start-Process -FilePath $harness -ArgumentList @(('"{0}"' -f $Executable),('"{0}"' -f $reportPath),$Mode,$SampleSeconds.ToString(),$Runs.ToString(),$FixtureProcessId.ToString()) -PassThru
+$hostProcess=Start-Process -FilePath $harness -ArgumentList @(('"{0}"' -f $Executable),('"{0}"' -f $reportPath),$Mode,$SampleSeconds.ToString(),$Runs.ToString(),$FixtureProcessId.ToString(),$FixtureEndpointCount.ToString()) -PassThru
 Write-Host ('Test-owned WPF host started: PID '+$hostProcess.Id)
 if(-not $hostProcess.WaitForExit(630000)) {Stop-Process -Id $hostProcess.Id -Force;throw 'Test-owned WPF host timed out.'}
 if($hostProcess.ExitCode -ne 0) {throw ('WPF harness failed; inspect '+$reportPath)}
