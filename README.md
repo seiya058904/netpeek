@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/seiya058904/netpeek/releases/tag/v0.3.0"><img alt="Release v0.3.0" src="https://img.shields.io/badge/release-v0.3.0-28684F?style=flat-square" /></a>
+  <a href="https://github.com/seiya058904/netpeek/releases/tag/v0.3.1"><img alt="Release v0.3.1" src="https://img.shields.io/badge/release-v0.3.1-28684F?style=flat-square" /></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-486650?style=flat-square" />
   <img alt="Native WPF" src="https://img.shields.io/badge/native-WPF-6A8071?style=flat-square" />
   <a href="LICENSE"><img alt="AGPL 3.0 or later" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-7A8872?style=flat-square" /></a>
@@ -94,13 +94,13 @@ This view uses controlled loopback connections. Full IPv6 addresses can be inspe
 2. **Extract the whole folder** and open **NetPeek.exe**. No installer or administrator privileges are needed.
 3. **Explore an app**, expand its processes and endpoints, then search by name, PID, IP, port or protocol and copy the address you need.
 
-### Choose your download · v0.3.0
+### Choose your download · v0.3.1
 
 | Asset | What is inside |
 | --- | --- |
-| **[Windows x64 portable ZIP](https://github.com/seiya058904/netpeek/releases/download/v0.3.0/NetPeek_0.3.0_windows_x64.zip)** | The app, corresponding source code and licenses |
-| [Source ZIP](https://github.com/seiya058904/netpeek/releases/download/v0.3.0/NetPeek_0.3.0_source.zip) | Corresponding source, build scripts, tests and documentation |
-| [SHA256SUMS.txt](https://github.com/seiya058904/netpeek/releases/download/v0.3.0/SHA256SUMS.txt) | Checksums for the release downloads |
+| **[Windows x64 portable ZIP](https://github.com/seiya058904/netpeek/releases/download/v0.3.1/NetPeek_0.3.1_windows_x64.zip)** | The app, corresponding source code and licenses |
+| [Source ZIP](https://github.com/seiya058904/netpeek/releases/download/v0.3.1/NetPeek_0.3.1_source.zip) | Corresponding source, build scripts, tests and documentation |
+| [SHA256SUMS.txt](https://github.com/seiya058904/netpeek/releases/download/v0.3.1/SHA256SUMS.txt) | Checksums for the release downloads |
 
 | Before you open it | Requirement or status |
 | --- | --- |
@@ -161,7 +161,7 @@ Normal use writes no connection logs. An unhandled exception overwrites `%LOCALA
 
 **C# / WPF · .NET Framework 4.8 · Windows IP Helper API**
 
-### Performance and responsiveness · v0.3.1 candidate
+### Performance and responsiveness · v0.3.1
 
 The sampler reuses bounded native-call buffers and publishes recent history without cloning the current snapshot on the UI thread. Captures refresh the visible window as they arrive. Search and selectors use the same query when changed in quick succession. The interface keeps section expansion, selection and scrolling on retained rows.
 
@@ -248,6 +248,7 @@ The final executable passed the existing CPU and memory regression budgets again
 | Record | What you will find |
 | --- | --- |
 | [Changelog](docs/CHANGELOG.md) | Changes between versions |
+| [v0.3.1 validation and performance](docs/VALIDATION_0.3.1.md) | Final EXE checks, paired Windows measurements and coverage limits |
 | [v0.3.0 validation and performance](docs/VALIDATION_0.3.0.md) | Final EXE checks, regression investigation, clipboard results and limits |
 | [v0.2.0 validation and performance](docs/VALIDATION_0.2.0.md) | Historical release evidence and its original limitations |
 | [v0.1.1 validation and performance](docs/VALIDATION_0.1.1.md) | Historical release evidence and its original limitations |
