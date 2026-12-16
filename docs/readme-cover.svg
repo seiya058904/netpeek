@@ -1,40 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
-  <title id="title">NetPeek — Your connections, at a glance.</title>
-  <desc id="description">A warm paper and mint cover with NetPeek's friendly binocular mark. Native Windows connection viewing for TCP, UDP, IPv4 and IPv6. This is cover artwork, not an application screenshot.</desc>
-  <defs>
-    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#FCFDF9"/>
-      <stop offset="1" stop-color="#EEF5EF"/>
-    </linearGradient>
-    <clipPath id="frame"><rect x="1" y="1" width="1198" height="358" rx="24"/></clipPath>
-  </defs>
-  <g clip-path="url(#frame)">
-    <rect width="1200" height="360" fill="url(#paper)"/>
-    <path d="M798 0H1200V360H846Q793 274 801 190T798 0Z" fill="#E6F1EA"/>
-    <path d="M792 61V299" stroke="#D2E1D5" stroke-width="2"/>
-    <g font-family="Segoe UI, Arial, sans-serif" fill="#20382E">
-      <text x="64" y="61" font-size="12" font-weight="600" letter-spacing="2.5" fill="#5F7168">A LITTLE CLARITY FOR YOUR CONNECTIONS</text>
-      <text x="59" y="156" font-size="88" font-weight="700" letter-spacing="-3">NetPeek</text>
-      <text x="64" y="208" font-size="30" font-weight="500" fill="#28684F">Your connections, at a glance.</text>
-      <text x="64" y="247" font-size="17" fill="#5F7168">A small, native Windows connection viewer.</text>
-      <g transform="translate(64 279)" font-size="12" font-weight="600" letter-spacing="0.7">
-        <rect width="116" height="32" rx="16" fill="#E6F1EA"/>
-        <text x="58" y="21" text-anchor="middle" fill="#28684F">TCP + UDP</text>
-        <rect x="128" width="132" height="32" rx="16" fill="#E6F1EA"/>
-        <text x="194" y="21" text-anchor="middle" fill="#28684F">IPv4 + IPv6</text>
-        <rect x="272" width="156" height="32" rx="16" fill="#E6F1EA"/>
-        <text x="350" y="21" text-anchor="middle" fill="#28684F">STANDARD USER</text>
-      </g>
-    </g>
-    <g transform="translate(871 57) scale(1.8)">
-      <rect x="4" y="4" width="120" height="120" rx="36" fill="#CDE5D5"/>
-      <path d="M24 55 34 29Q41 21 53 37M75 37Q87 21 94 29L104 55" fill="none" stroke="#28684F" stroke-width="8" stroke-linecap="round"/>
-      <ellipse cx="39" cy="76" rx="26" ry="29" fill="#F7FCF6" stroke="#28684F" stroke-width="7"/>
-      <ellipse cx="89" cy="76" rx="26" ry="29" fill="#F7FCF6" stroke="#28684F" stroke-width="7"/>
-      <ellipse cx="45" cy="74" rx="8" ry="10" fill="#28684F"/>
-      <ellipse cx="84" cy="74" rx="8" ry="10" fill="#28684F"/>
-    </g>
-    <text x="986" y="319" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="3" fill="#5F7168">LOOK CLOSER.</text>
-  </g>
-  <rect x="1" y="1" width="1198" height="358" rx="24" fill="none" stroke="#DFE8E1" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+<title id="title">NetPeek</title>
+<desc id="desc">The binocular mark follows paired branches from apps to their endpoints.</desc>
+<defs>
+</defs>
+<rect x="0" y="0" width="1200" height="520" rx="0" fill="#d6f1e0"/>
+<g transform="translate(600 220) scale(-1 1)" >
+<path fill="none" d="M139 -97.2H323L412.8 -187H428" stroke="#1b956f" stroke-width="6"/>
+<circle cx="428" cy="-187" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -78H302L374 -150H435" stroke="#063f36" stroke-width="3"/>
+<circle cx="435" cy="-150" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -58.8H281L335.2 -113H433.6" stroke="#063f36" stroke-width="3"/>
+<circle cx="433.6" cy="-113" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -39.5H260L296.5 -76H457.5" stroke="#063f36" stroke-width="6"/>
+<circle cx="457.5" cy="-76" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -20.3H239L257.7 -39H427.3" stroke="#1b956f" stroke-width="3"/>
+<circle cx="427.3" cy="-39" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -1H218L219 -2H425.3" stroke="#063f36" stroke-width="3"/>
+<circle cx="425.3" cy="-2" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="29.8" r="6" fill="#063f36"/>
+<path fill="none" d="M340 29.8H408L413.2 35H537.3" stroke="#063f36" stroke-width="6"/>
+<circle cx="537.3" cy="35" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="61.2" r="6" fill="#063f36"/>
+<path fill="none" d="M340 61.2H392L402.8 72H531.7" stroke="#063f36" stroke-width="3"/>
+<circle cx="531.7" cy="72" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="92.6" r="6" fill="#063f36"/>
+<path fill="none" d="M340 92.6H376L392.4 109H516.4" stroke="#1b956f" stroke-width="3"/>
+<circle cx="516.4" cy="109" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="124.1" r="6" fill="#063f36"/>
+<path fill="none" d="M340 124.1H360L381.9 146H508.7" stroke="#063f36" stroke-width="6"/>
+<circle cx="508.7" cy="146" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="155.5" r="6" fill="#063f36"/>
+<path fill="none" d="M340 155.5H344L371.5 183H462.1" stroke="#063f36" stroke-width="3"/>
+<circle cx="462.1" cy="183" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+</g>
+<g transform="translate(600 220) scale(1 1)" >
+<path fill="none" d="M139 -97.2H323L412.8 -187H457.8" stroke="#1b956f" stroke-width="6"/>
+<circle cx="457.8" cy="-187" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -78H302L374 -150H453.4" stroke="#063f36" stroke-width="3"/>
+<circle cx="453.4" cy="-150" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -58.8H281L335.2 -113H430.1" stroke="#063f36" stroke-width="3"/>
+<circle cx="430.1" cy="-113" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -39.5H260L296.5 -76H459.1" stroke="#063f36" stroke-width="6"/>
+<circle cx="459.1" cy="-76" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -20.3H239L257.7 -39H470.6" stroke="#1b956f" stroke-width="3"/>
+<circle cx="470.6" cy="-39" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<path fill="none" d="M139 -1H218L219 -2H447.9" stroke="#063f36" stroke-width="3"/>
+<circle cx="447.9" cy="-2" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="29.8" r="6" fill="#063f36"/>
+<path fill="none" d="M340 29.8H408L413.2 35H524.8" stroke="#063f36" stroke-width="6"/>
+<circle cx="524.8" cy="35" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="61.2" r="6" fill="#063f36"/>
+<path fill="none" d="M340 61.2H392L402.8 72H509.9" stroke="#063f36" stroke-width="3"/>
+<circle cx="509.9" cy="72" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="92.6" r="6" fill="#063f36"/>
+<path fill="none" d="M340 92.6H376L392.4 109H487.7" stroke="#1b956f" stroke-width="3"/>
+<circle cx="487.7" cy="109" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="124.1" r="6" fill="#063f36"/>
+<path fill="none" d="M340 124.1H360L381.9 146H482.3" stroke="#063f36" stroke-width="6"/>
+<circle cx="482.3" cy="146" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
+<circle cx="340" cy="155.5" r="6" fill="#063f36"/>
+<path fill="none" d="M340 155.5H344L371.5 183H495.9" stroke="#063f36" stroke-width="3"/>
+<circle cx="495.9" cy="183" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
+</g>
+<rect x="284" y="280" width="632" height="131" rx="54" fill="#d6f1e0"/>
+<g transform="translate(600 163) rotate(0) scale(0.68)" >
+<path fill="none" d="M-239-36L-182-153Q-150-204-92-131M92-131Q150-204 182-153L239-36" stroke="#063f36" stroke-width="34" stroke-linecap="round"/>
+<circle cx="-124" cy="32" r="124" fill="#f8f6e8" stroke="#063f36" stroke-width="30"/>
+<circle cx="-113" cy="32" r="51" fill="#063f36"/>
+<circle cx="-99" cy="11" r="14" fill="#f8f6e8"/>
+<circle cx="124" cy="32" r="124" fill="#f8f6e8" stroke="#063f36" stroke-width="30"/>
+<circle cx="113" cy="32" r="51" fill="#063f36"/>
+<circle cx="99" cy="11" r="14" fill="#f8f6e8"/>
+</g>
+<text x="600" y="393" fill="#063f36" font-family="Arial Black,Arial,sans-serif" font-size="130" text-anchor="middle" font-weight="900" letter-spacing="-6">NetPeek</text>
 </svg>
