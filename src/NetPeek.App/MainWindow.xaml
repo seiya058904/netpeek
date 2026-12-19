@@ -263,7 +263,7 @@
         </StackPanel>
       </DockPanel>
       <UniformGrid Columns="4" x:Name="SummaryPanel" Grid.Row="1" Margin="-10,0,-10,14">
-        <Button x:Name="Quick1" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的TCP 已建立，再点恢复全部状态与时间">
+        <Button x:Name="Quick1" AutomationProperties.Name="{Binding Text, ElementName=TcpCount, StringFormat='全机当前TCP 已建立 {0}'}" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的TCP 已建立，再点恢复全部状态与时间">
           <StackPanel Orientation="Horizontal" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Button}}">
             <Border Background="#DDF5E9" CornerRadius="14" Width="40" Height="40" Margin="10,0,12,0">
               <Path Data="M2 6H18L14 2 M18 14H2L6 18" Stroke="#07875D" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -274,7 +274,7 @@
             </StackPanel>
           </StackPanel>
         </Button>
-        <Button x:Name="Quick2" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的TCP 监听，再点恢复全部状态与时间">
+        <Button x:Name="Quick2" AutomationProperties.Name="{Binding Text, ElementName=ListenCount, StringFormat='全机当前TCP 监听 {0}'}" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的TCP 监听，再点恢复全部状态与时间">
           <StackPanel Orientation="Horizontal" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Button}}">
             <Border Background="#E3F2F9" CornerRadius="14" Width="40" Height="40" Margin="10,0,12,0">
               <Path Data="M4 4Q-1 10 4 16 M16 4Q21 10 16 16 M7 7Q4 10 7 13 M13 7Q16 10 13 13 M10 10V10.5" Stroke="#367A9E" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -285,7 +285,7 @@
             </StackPanel>
           </StackPanel>
         </Button>
-        <Button x:Name="Quick3" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的UDP 绑定，再点恢复全部状态与时间">
+        <Button x:Name="Quick3" AutomationProperties.Name="{Binding Text, ElementName=UdpCount, StringFormat='全机当前UDP 绑定 {0}'}" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的UDP 绑定，再点恢复全部状态与时间">
           <StackPanel Orientation="Horizontal" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Button}}">
             <Border Background="#F0EBFA" CornerRadius="14" Width="40" Height="40" Margin="10,0,12,0">
               <Path Data="M2 5L10 1L18 5V15L10 19L2 15Z M2 5L10 9L18 5 M10 9V19" Stroke="#7A65AE" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -296,7 +296,7 @@
             </StackPanel>
           </StackPanel>
         </Button>
-        <Button x:Name="Quick4" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的其他 TCP，再点恢复全部状态与时间">
+        <Button x:Name="Quick4" AutomationProperties.Name="{Binding Text, ElementName=OtherCount, StringFormat='全机当前其他 TCP {0}'}" Style="{StaticResource QuietButton}" Height="60" Padding="0" ToolTip="保留搜索，筛选当前的其他 TCP，再点恢复全部状态与时间">
           <StackPanel Orientation="Horizontal" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Button}}">
             <Border Background="#FFF0D9" CornerRadius="14" Width="40" Height="40" Margin="10,0,12,0">
               <Path Data="M4 10V10.5 M10 10V10.5 M16 10V10.5 M10 1A9 9 0 1 1 9.99 1" Stroke="#AA712B" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center"/>

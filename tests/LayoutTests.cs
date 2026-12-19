@@ -94,10 +94,19 @@ internal static class LayoutTests
             Point corner = main.TranslatePoint(new Point(main.ActualWidth, main.ActualHeight), (UIElement)window.Content);
             FrameworkElement clientRoot = (FrameworkElement)window.Content;
             Check(corner.X <= clientRoot.ActualWidth + 1 && corner.Y <= clientRoot.ActualHeight + 1, label + " main content stays inside the client area after standard window chrome");
-            var sidebar = (FrameworkElement)window.FindName("SummaryPanel");
-            if (sidebar.IsMeasureValid && sidebar.Visibility == Visibility.Visible) {
+            var summary = (FrameworkElement)window.FindName("SummaryPanel");
+            if (summary.IsMeasureValid && summary.Visibility == Visibility.Visible) {
+                string[] counts = { "TcpCount", "ListenCount", "UdpCount", "OtherCount" };
+                string[] names = { "TCP 已建立", "TCP 监听", "UDP 绑定", "其他 TCP" };
+                for (int i = 0; i < counts.Length; i++) {
+                    ((TextBlock)window.FindName(counts[i])).Text = (41 + i).ToString();
+                    Pump();
+                    var button = (Button)window.FindName("Quick" + (i + 1));
+                    var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(button);
+                    Check(peer.GetName().Contains(names[i] + " " + (41 + i)), label + " quick filter exposes its state and count to accessibility clients");
+                }
                 var quick = (Button)window.FindName("Quick4");
-                Check(quick.TranslatePoint(new Point(0, quick.ActualHeight), sidebar).Y <= sidebar.ActualHeight + 1, label + " all quick filters fit above the fold");
+                Check(quick.TranslatePoint(new Point(0, quick.ActualHeight), summary).Y <= summary.ActualHeight + 1, label + " all quick filters fit above the fold");
             }
             if (size.Width < 700) {
                 Check(new[] { "CompactInfoButton", "CompactTrayButton", "CompactExitButton" }.All(n => ((Button)window.FindName(n)).ActualWidth >= 30), label + " retains compact actions without consuming a sidebar column");
