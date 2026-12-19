@@ -82,6 +82,11 @@ internal static class ViewModelTests
         NetworkSnapshot partial = Snap(70); partial.IsComplete = false; partial.Warnings.Add("injected partial read");
         store.Apply(partial, new List<Observation>()); history.Accept(partial);
         Check(Endpoints(store).Single().IsCurrent && history.Snapshot().Single().LastSeenUtc == Epoch, "partial failure cannot close or expire existing observations");
+        Check(EndpointView.AddressScope("2001:db8::23") == "文档示例地址", "IPv6 documentation prefix is not a real external address");
+        history.Accept(Snap(0)); store.Apply(Snap(0));
+        Check(history.Snapshot().Single().LastSeenUtc == Epoch && !Endpoints(store).Single().IsCurrent, "equal UTC timestamps do not conflate sample membership");
+        history.Accept(Snap(-1)); store.Apply(Snap(-1));
+        Check(history.Snapshot().Count == 0 && !Endpoints(store).Any(), "a clock rollback cannot retain future observations");
         Check(EndpointView.AddressScope("::ffff:127.0.0.1") == "本机回环" && EndpointView.AddressScope("::1") == "本机回环", "IPv4-mapped IPv6 loopback remains local");
         Check(EndpointView.AddressScope("198.18.0.36") == "基准测试地址" && EndpointView.AddressScope("198.19.255.254") == "基准测试地址" && EndpointView.AddressScope("203.0.113.8") == "文档示例地址", "special-use and proxy test-range addresses are not labelled ordinary external destinations");
     }

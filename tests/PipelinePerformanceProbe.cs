@@ -86,6 +86,7 @@ internal static class PipelinePerformanceProbe
             Array.Sort(timings);
             return new { MedianMs = timings[Samples / 2] * 1000.0 / Stopwatch.Frequency,
                 P95Ms = timings[(int)Math.Ceiling(Samples * 0.95) - 1] * 1000.0 / Stopwatch.Frequency,
+                P99Ms = timings[(int)Math.Ceiling(Samples * 0.99) - 1] * 1000.0 / Stopwatch.Frequency,
                 CpuMs = cpu, AllocatedBytes = allocation, Gen0 = GC.CollectionCount(0) - gen0,
                 Gen1 = GC.CollectionCount(1) - gen1, Gen2 = GC.CollectionCount(2) - gen2 };
         }

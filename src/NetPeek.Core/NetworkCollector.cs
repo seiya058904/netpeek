@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 
 namespace NetPeek.Core
 {
@@ -57,8 +58,8 @@ namespace NetPeek.Core
                 // Metadata is scoped to this capture, never cached by PID across captures.
                 // Opening the process before and after table reads detects exit/PID reuse.
                 Dictionary<int, ProcessIdentity> identities = new Dictionary<int, ProcessIdentity>();
-                HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
-                var duplicates = new Dictionary<string, int>(StringComparer.Ordinal);
+                var key = new StringBuilder(160);
+                var keys = new Dictionary<string, int>(snapshot.Endpoints.Count, StringComparer.Ordinal);
                 foreach (EndpointRecord endpoint in snapshot.Endpoints)
                 {
                     int pid = endpoint.Process.ProcessId;
@@ -74,12 +75,18 @@ namespace NetPeek.Core
                         identities.Add(pid, identity);
                     }
                     endpoint.Process = identity;
-                    string baseKey = identity.InstanceId + "|" + endpoint.Protocol + "|" + endpoint.AddressFamily + "|" + endpoint.LocalAddress + ":" + endpoint.LocalPort + "|" + endpoint.RemoteAddress + ":" + endpoint.RemotePort;
-                    if (keys.Add(baseKey)) { endpoint.Key = baseKey; continue; }
-                    int duplicate;
-                    if (!duplicates.TryGetValue(baseKey, out duplicate)) duplicate = 1;
-                    endpoint.Key = baseKey + "|" + (++duplicate).ToString(CultureInfo.InvariantCulture);
-                    duplicates[baseKey] = duplicate;
+                    string baseKey = key.Clear().Append(identity.InstanceId).Append('|').Append(endpoint.Protocol)
+                        .Append('|').Append(endpoint.AddressFamily).Append('|').Append(endpoint.LocalAddress)
+                        .Append(':').Append(endpoint.LocalPort).Append('|').Append(endpoint.RemoteAddress)
+                        .Append(':').Append(endpoint.RemotePort).ToString();
+                    int count;
+                    if (!keys.TryGetValue(baseKey, out count)) {
+                        keys.Add(baseKey, 1);
+                        endpoint.Key = baseKey;
+                    } else {
+                        keys[baseKey] = count + 1;
+                        endpoint.Key = baseKey + "|" + (count + 1).ToString(CultureInfo.InvariantCulture);
+                    }
                 }
                 snapshot.CapturedAtUtc = DateTime.UtcNow;
                 return snapshot;

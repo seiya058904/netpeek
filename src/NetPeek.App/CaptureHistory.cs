@@ -8,6 +8,7 @@ namespace NetPeek
     public sealed class Observation
     {
         public EndpointRecord Record { get; set; }
+        internal long Generation;
         public DateTime LastSeenUtc { get; set; }
     }
 
@@ -19,6 +20,7 @@ namespace NetPeek
         public const int HistoryLimit = 12000;
         private readonly object gate = new object();
         private readonly Dictionary<string, Observation> observations = new Dictionary<string, Observation>();
+        private long generation;
         private bool truncated;
         private DateTime truncatedUntilUtc = DateTime.MinValue;
         public bool Truncated { get { lock (gate) { return truncated; } } }
@@ -39,17 +41,17 @@ namespace NetPeek
 
         private List<Observation> Advance(NetworkSnapshot snapshot, bool owned)
         {
-            var current = new HashSet<string>(StringComparer.Ordinal);
+            // UTC timestamps may repeat. Use capture membership without mutating published observations.
+            generation++;
             foreach (EndpointRecord record in snapshot.Endpoints) {
-                current.Add(record.Key);
-                observations[record.Key] = new Observation { Record = owned ? record : CopyRecord(record), LastSeenUtc = snapshot.CapturedAtUtc };
+                observations[record.Key] = new Observation { Generation = generation, Record = owned ? record : CopyRecord(record), LastSeenUtc = snapshot.CapturedAtUtc };
             }
             var expired = new List<string>();
             var history = new List<Observation>();
             foreach (var entry in observations) {
-                if (current.Contains(entry.Key)) continue;
+                if (entry.Value.Generation == generation) continue;
                 // 不可核验身份仅显示当前快照，避免猜测历史归属。
-                if (entry.Value.Record.Process.StartTimeUtcTicks <= 0 ||
+                if (entry.Value.Record.Process.StartTimeUtcTicks <= 0 || entry.Value.LastSeenUtc > snapshot.CapturedAtUtc ||
                     (snapshot.CapturedAtUtc - entry.Value.LastSeenUtc).TotalSeconds > HistorySeconds) expired.Add(entry.Key);
                 else history.Add(entry.Value);
             }

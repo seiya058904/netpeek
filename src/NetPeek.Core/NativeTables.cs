@@ -76,6 +76,8 @@ namespace NetPeek.Core
             uint count = unchecked((uint)Marshal.ReadInt32(buffer));
             if (count > (length - 4) / stride) throw new InvalidOperationException("端点表记录数量超出缓冲区");
             List<EndpointRecord> rows = new List<EndpointRecord>((int)count);
+            // Share repeated IPv4 text only within this table. Never merge IPv6 scopes.
+            var addresses = ipv6 ? null : new Dictionary<uint, string>();
             for (int index = 0; index < count; index++)
             {
                 IntPtr ptr = IntPtr.Add(buffer, 4 + index * stride);
@@ -84,10 +86,10 @@ namespace NetPeek.Core
                 if (tcp && !ipv6)
                 {
                     Tcp4Row row = (Tcp4Row)Marshal.PtrToStructure(ptr, rowType);
-                    endpoint.LocalAddress = new IPAddress(row.LocalAddress).ToString();
+                    endpoint.LocalAddress = Address(addresses, row.LocalAddress);
                     endpoint.LocalPort = DecodePort(row.LocalPort);
                     endpoint.State = TcpState(row.State);
-                    if (row.State != 2) { endpoint.RemoteAddress = new IPAddress(row.RemoteAddress).ToString(); endpoint.RemotePort = DecodePort(row.RemotePort); }
+                    if (row.State != 2) { endpoint.RemoteAddress = Address(addresses, row.RemoteAddress); endpoint.RemotePort = DecodePort(row.RemotePort); }
                     pid = row.Pid;
                 }
                 else if (tcp)
@@ -104,7 +106,7 @@ namespace NetPeek.Core
                 else if (!ipv6)
                 {
                     Udp4Row row = (Udp4Row)Marshal.PtrToStructure(ptr, rowType);
-                    endpoint.LocalAddress = new IPAddress(row.LocalAddress).ToString();
+                    endpoint.LocalAddress = Address(addresses, row.LocalAddress);
                     endpoint.LocalPort = DecodePort(row.LocalPort);
                     pid = row.Pid;
                 }
@@ -119,6 +121,15 @@ namespace NetPeek.Core
                 rows.Add(endpoint);
             }
             return rows;
+        }
+        private static string Address(Dictionary<uint, string> addresses, uint value)
+        {
+            string text;
+            if (!addresses.TryGetValue(value, out text)) {
+                text = new IPAddress(value).ToString();
+                if (addresses.Count < 512) addresses.Add(value, text);
+            }
+            return text;
         }
         internal static int DecodePort(uint port) { return (int)(((port & 255U) << 8) | ((port >> 8) & 255U)); }
         private static string TcpState(uint state)

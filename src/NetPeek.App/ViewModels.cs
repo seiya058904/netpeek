@@ -126,6 +126,7 @@ namespace NetPeek
                 if (b[0] >= 224) return "组播 / 保留";
                 return "外部地址";
             }
+            if (b[0] == 0x20 && b[1] == 1 && b[2] == 0x0d && b[3] == 0xb8) return "文档示例地址";
             if (address.Equals(IPAddress.IPv6Any)) return "未指定";
             if (address.IsIPv6LinkLocal) return "链路本地";
             if ((b[0] & 0xfe) == 0xfc) return "私有地址";
@@ -368,7 +369,7 @@ namespace NetPeek
                     endpoint.IsCurrent = false; changed = true; recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]);
                 }
                 // Unverified rows represent a current snapshot only.
-                if (endpoint.Record.Process.StartTimeUtcTicks <= 0 ||
+                if (endpoint.Record.Process.StartTimeUtcTicks <= 0 || endpoint.LastSeenUtc > snapshot.CapturedAtUtc ||
                     (snapshot.CapturedAtUtc - endpoint.LastSeenUtc).TotalSeconds > HistorySeconds) expired.Add(endpoint);
                 else history.Add(endpoint);
             }
@@ -385,7 +386,12 @@ namespace NetPeek
             }
             HistoryTruncated = truncatedUntilUtc != DateTime.MinValue && snapshot.CapturedAtUtc <= truncatedUntilUtc;
             foreach (var app in Applications.ToList()) {
-                foreach (var process in app.Processes.Where(p => p.Endpoints.Count == 0).ToList()) { app.Processes.Remove(process); processes.Remove(process.Key); identityTimes.Remove(process.Key); processOwners.Remove(process.Key); changed = true; }
+                for (int i = app.Processes.Count - 1; i >= 0; i--) {
+                    var process = app.Processes[i];
+                    if (process.Endpoints.Count != 0) continue;
+                    app.Processes.RemoveAt(i); processes.Remove(process.Key);
+                    identityTimes.Remove(process.Key); processOwners.Remove(process.Key); changed = true;
+                }
                 if (app.Processes.Count == 0) { Applications.Remove(app); applications.Remove(app.Key); changed = true; } else if (recount.Contains(app)) changed |= app.Recount();
             }
             return changed;
