@@ -204,15 +204,24 @@ internal static class ViewModelTests
         var ipv6 = Row("ipv6", 9007, @"C:\Eight\app.exe"); ipv6.AddressFamily = "IPv6"; ipv6.RemoteAddress = "fe80::443%12"; ipv6.RemotePort = 443;
         var store = new ConnectionStore(); store.Apply(Snap(0, pid, remote, substring, local, udp, listen, gone, ipv6));
         store.Apply(Snap(1, pid, remote, substring, local, udp, listen, ipv6));
+        Check(MatchKeys(store, "ip:FE80:0:0:0:0:0:0:443%12").Single() == "ipv6" &&
+            !MatchKeys(store, "ip:fe80::443%13").Any(), "IP lookup preserves scope after IPv6 normalization");
+        Check(MatchKeys(store, "ip:127.0.0.1", 3, 1).Single() == "udp" &&
+            !MatchKeys(store, "ip:127.0.0.10").Any(), "IP lookup is exact and UDP only matches a local address");
+        Check(MatchKeys(store, @"path:c:\three\APP.exe").Single() == "substring" &&
+            !MatchKeys(store, @"path:c:\three\app").Any(), "application context is exact even for a path prefix");
         Check(MatchKeys(store, "443").Length == 6, "bare numeric search retains existing fuzzy matches across PID, ports and addresses");
         Check(MatchKeys(store, "pid:443").SequenceEqual(new[] { "pid" }), "explicit PID excludes matching ports and other process metadata");
         Check(MatchKeys(store, "port:443").SequenceEqual(new[] { "gone", "ipv6", "local", "remote" }), "explicit port matches exactly either endpoint side, including IPv6 and historical observations");
         Check(MatchKeys(store, " PID: 00443 ").SequenceEqual(new[] { "pid" }) && MatchKeys(store, "PORT:443").Length == 4, "exact queries accept case variants, surrounding spaces and leading zeros");
         Check(MatchKeys(store, "port:443", 1, 1).SequenceEqual(new[] { "ipv6", "local", "remote" }) && MatchKeys(store, "port:443", 4, 2).SequenceEqual(new[] { "gone" }), "exact port, state and time intersect on the same endpoint");
         Check(MatchKeys(store, "pid:9006", 0, 1).Length == 0 && MatchKeys(store, "pid:9006", 0, 2).Single() == "gone" && MatchKeys(store, "pid:443", 3).Length == 0, "exact PID respects current/history and transport filters");
+        var group = store.Applications.Single(a => a.Path == @"C:\Seven\app.exe");
+        new EndpointFilter("", 0, 2).Apply(group);
+        Check(group.Mix.Total == 1 && group.Mix.History == 1 && group.Mix.Other == 0 && group.Mix.Tcp == 0, "history does not double count the last TCP state");
         Check(MatchKeys(store, "port:0").Length == 0, "unavailable UDP and listener remote ports never match their placeholder zero");
         Check(MatchKeys(store, "port:1234", 3).Single() == "udp" && MatchKeys(store, "port:1234", 2).Single() == "listen", "UDP and listener local ports remain searchable");
-        foreach (string invalid in new[] { "pid:", "pid:-1", "pid:+443", "pid:2147483648", "pid:4.43", "port:", "port:65536", "port:-1", "port:abc", "port:443 pid:443" })
+        foreach (string invalid in new[] { "ip:", "ip:127.1", "ip:invalid", "ip:[::1]:53", "ip:fe80::1%bad", "path:", "pid:", "pid:-1", "pid:+443", "pid:2147483648", "pid:4.43", "port:", "port:65536", "port:-1", "port:abc", "port:443 pid:443" })
             Check(new EndpointFilter(invalid, 0, 0).Error != null && MatchKeys(store, invalid).Length == 0, "invalid exact query has an explanation and no fuzzy fallback: " + invalid);
         var bound = Row("upper-bound", Int32.MaxValue, @"C:\Bound\app.exe"); bound.LocalPort = 65535;
         var zero = Row("zero", 0, null); zero.LocalPort = 0;

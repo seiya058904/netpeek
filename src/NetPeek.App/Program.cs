@@ -151,6 +151,7 @@ namespace NetPeek
         private readonly Thread thread;
         private volatile bool stopping;
         private NetworkSnapshot latest;
+        private readonly List<SamplePoint> recent = new List<SamplePoint>();
         private List<Observation> latestHistory;
         private bool historyTruncated;
         private readonly CaptureHistory history = new CaptureHistory();
@@ -164,12 +165,12 @@ namespace NetPeek
             thread.Start();
         }
         public void Request() { if (!stopping) { try { wake.Set(); } catch (ObjectDisposedException) { } } }
-        public bool Read(long previous, out long version, out NetworkSnapshot snapshot, out List<Observation> observations, out bool truncated)
+        public bool Read(long previous, out long version, out NetworkSnapshot snapshot, out List<Observation> observations, out bool truncated, out SamplePoint[] trend)
         {
             lock (gate) {
-                version = sequence; snapshot = latest; observations = null; truncated = historyTruncated;
+                version = sequence; snapshot = latest; observations = null; trend = null; truncated = historyTruncated;
                 if (latest == null || previous == sequence) return false;
-                observations = latestHistory; return true;
+                observations = latestHistory; trend = recent.ToArray(); return true;
             }
         }
         private void Publish(NetworkSnapshot snapshot)
@@ -177,6 +178,11 @@ namespace NetPeek
             List<Observation> observed = history.AcceptOwned(snapshot);
             bool truncated = history.Truncated;
             lock (gate) {
+                DateTime time = snapshot.CapturedAtUtc;
+                if (latest != null && time < latest.CapturedAtUtc) recent.Clear();
+                while (recent.Count > 0 && (recent.Count >= 128 || (time - recent[0].Time).TotalSeconds > 60))
+                    recent.RemoveAt(0);
+                recent.Add(new SamplePoint(time, snapshot.IsComplete ? snapshot.Endpoints.Count : -1));
                 latest = snapshot; latestHistory = observed; historyTruncated = truncated; sequence++;
             }
             if (!stopping) onPublished();

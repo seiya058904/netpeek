@@ -71,6 +71,10 @@ namespace NetPeek
             bool local = Record.LocalAddress != record.LocalAddress || Record.LocalPort != record.LocalPort;
             bool remote = Record.RemoteAddress != record.RemoteAddress || Record.RemotePort != record.RemotePort;
             bool currentChanged = current != isCurrent;
+            if (!state && !transport && !local && !remote && !currentChanged && current) {
+                Record = record; LastSeenUtc = time;
+                return false;
+            }
             string previousTime = TimeText;
             string previousRemote = remote || transport || state ? Remote : null;
             string previousScope = remote || transport || state ? Scope : null;
@@ -149,6 +153,7 @@ namespace NetPeek
         private string matchSummary;
         public string DisplayCountText { get { return matchSummary ?? CountText; } }
         private int currentCount;
+        internal int CurrentCount { get { return currentCount; } }
         public string CountText { get { return currentCount + " 个当前端点"; } }
         public ProcessView(ProcessIdentity identity) : this(identity, identity.InstanceId) { }
         internal ProcessView(ProcessIdentity identity, string displayKey) { Key = displayKey; Identity = identity; Endpoints = new ObservableCollection<EndpointView>(); }
@@ -166,12 +171,45 @@ namespace NetPeek
         internal void SetCurrentCount(int count) { if (currentCount != count) { currentCount = count; Changed("CountText"); if (matchSummary == null) Changed("DisplayCountText"); } }
         internal void ShowEndpoints(IList<EndpointView> visible, bool filtered, int current)
         {
-            if (displayedEndpoints == null) { displayedEndpoints = new ObservableCollection<EndpointView>(); Changed("DisplayEndpoints"); }
-            DisplayCollection.Reconcile(displayedEndpoints, visible);
+            if (displayedEndpoints == null || (displayedEndpoints.Count == 0 && visible.Count > 64)) {
+                displayedEndpoints = new ObservableCollection<EndpointView>(visible);
+                Changed("DisplayEndpoints");
+            } else DisplayCollection.Reconcile(displayedEndpoints, visible);
             string summary = filtered ? visible.Count + " 个匹配 · 当前 " + current + " · 历史 " + (visible.Count - current) : null;
             if (matchSummary != summary) { matchSummary = summary; Changed("DisplayCountText"); }
         }
         public void NotifyCounts() { SetCurrentCount(Endpoints.Count(x => x.IsCurrent)); }
+    }
+
+    // Mutually exclusive buckets. History never contributes to a current state count.
+    public sealed class EndpointMix
+    {
+        public int Tcp { get; private set; }
+        public int Listen { get; private set; }
+        public int Udp { get; private set; }
+        public int Other { get; private set; }
+        public int History { get; private set; }
+        public int Total { get; private set; }
+        private static readonly Brush ActiveTint = ApplicationView.FrozenBrush(222, 244, 233);
+        private static readonly Brush ListenTint = ApplicationView.FrozenBrush(227, 242, 249);
+        private static readonly Brush DatagramTint = ApplicationView.FrozenBrush(240, 235, 250);
+        private static readonly Brush NeutralTint = ApplicationView.FrozenBrush(238, 242, 239);
+        public Brush Tint { get { return Tcp > 0 ? ActiveTint : Listen > 0 ? ListenTint : Udp > 0 ? DatagramTint : NeutralTint; } }
+        public string Caption { get; private set; }
+        public string Summary { get { return "已建立 " + Tcp + "，监听 " + Listen + "，UDP " + Udp + "，其他 TCP " + Other + "，历史 " + History; } }
+        internal EndpointMix(int tcp, int listen, int udp, int current, int history)
+        {
+            Tcp = tcp; Listen = listen; Udp = udp; History = history;
+            Other = current - tcp - listen - udp; Total = current + history;
+            var labels = new List<string>(5);
+            if (Tcp > 0) labels.Add("已建立 " + Tcp);
+            if (Listen > 0) labels.Add("监听 " + Listen);
+            if (Udp > 0) labels.Add("UDP " + Udp);
+            if (Other > 0) labels.Add("其他 " + Other);
+            if (History > 0) labels.Add("历史 " + History);
+            Caption = labels.Count > 1 ? String.Join("   ·   ", labels)
+                : Tcp > 0 ? "TCP 已建立" : Listen > 0 ? "TCP 监听" : Udp > 0 ? "UDP 绑定" : Other > 0 ? "其他 TCP" : "近期历史";
+        }
     }
 
     public sealed class ApplicationView : Bindable
@@ -180,7 +218,18 @@ namespace NetPeek
         public string Name { get; private set; }
         public string Path { get; private set; }
         public string PathText { get { return String.IsNullOrEmpty(Path) ? "路径未知 · 进程已退出或访问受限" : Path; } }
-        public string Initial { get { return String.IsNullOrEmpty(Name) ? "?" : Name.Substring(0, 1).ToUpperInvariant(); } }
+        public string Initial {
+            get {
+                if (String.IsNullOrEmpty(Name)) return "?";
+                int start = Name.LastIndexOf('.') + 1;
+                return StringInfo.GetNextTextElement(Name, start < Name.Length ? start : 0).ToUpperInvariant();
+            }
+        }
+        private static readonly Brush[] Tints = {
+            FrozenBrush(218, 231, 255), FrozenBrush(213, 244, 236), FrozenBrush(237, 226, 255),
+            FrozenBrush(252, 233, 208), FrozenBrush(252, 225, 231), FrozenBrush(217, 239, 248)
+        };
+        public Brush InitialBackground { get { return Tints[((Name ?? "").GetHashCode() & Int32.MaxValue) % Tints.Length]; } }
         private ImageSource icon;
         public ImageSource Icon { get { return icon; } set { Set(ref icon, value, "Icon"); } }
         private bool expanded;
@@ -189,7 +238,7 @@ namespace NetPeek
         private static readonly Brush ConnectedBrush = FrozenBrush(0xE1, 0xF1, 0xE7);
         private static readonly Brush HistoryBrush = FrozenBrush(0xEF, 0xF0, 0xED);
         private static readonly Brush OtherBrush = FrozenBrush(0xED, 0xF1, 0xF7);
-        private static Brush FrozenBrush(byte r, byte g, byte b) { SolidColorBrush result = new SolidColorBrush(Color.FromRgb(r, g, b)); result.Freeze(); return result; }
+        internal static Brush FrozenBrush(byte r, byte g, byte b) { SolidColorBrush result = new SolidColorBrush(Color.FromRgb(r, g, b)); result.Freeze(); return result; }
         public int Established { get { return established; } }
         public int CurrentCount { get { return currentCount; } }
         public string CountText { get { return currentCount.ToString(); } }
@@ -210,12 +259,29 @@ namespace NetPeek
         public Brush DisplayStatusBrush { get { return !filtered ? StatusBrush : shownCurrent == 0 ? HistoryBrush : OtherBrush; } }
         public string MatchSummary { get { return matchSummary; } }
         public bool CanShowAll { get { return canShowAll; } }
-        internal void ShowProcesses(IList<ProcessView> visible, bool isFiltered, int current, int history)
+        private EndpointMix mix;
+        public EndpointMix Mix { get { return mix; } }
+        public string ProcessLabel {
+            get {
+                if (DisplayProcesses.Count != 1) return DisplayProcesses.Count + " 个进程";
+                var identity = DisplayProcesses[0].Identity;
+                return "PID  " + identity.ProcessId + (identity.StartTimeUtcTicks <= 0 ? "  ·  身份不可核验" : "");
+            }
+        }
+        public string AllLabel { get { return Path == null ? "此 PID 全部端点" : "应用全部端点"; } }
+        internal void ShowProcesses(IList<ProcessView> visible, bool isFiltered, int current, int history, int tcp, int listen, int bound)
         {
             string oldCount = DisplayCountText, oldLabel = DisplayCountLabel, oldStatus = DisplayStatus;
             Brush oldBrush = DisplayStatusBrush;
             if (displayedProcesses == null) { displayedProcesses = new ObservableCollection<ProcessView>(); Changed("DisplayProcesses"); }
+            string previousLabel = ProcessLabel;
             DisplayCollection.Reconcile(displayedProcesses, visible);
+            if (previousLabel != ProcessLabel) Changed("ProcessLabel");
+            if (!isFiltered) { tcp = established; listen = listening; bound = udp; }
+            if (mix == null || mix.Tcp != tcp || mix.Listen != listen || mix.Udp != bound || mix.Total != current + history || mix.History != history) {
+                mix = new EndpointMix(tcp, listen, bound, current, history);
+                Changed("Mix");
+            }
             filtered = isFiltered; shownCurrent = current; shownHistory = history;
             Set(ref matchSummary, "显示 " + (current + history) + " 个端点 · 当前 " + current + " · 历史 " + history, "MatchSummary");
             Set(ref canShowAll, current + history < Processes.Sum(p => p.Endpoints.Count), "CanShowAll");
@@ -229,8 +295,8 @@ namespace NetPeek
         internal bool UpdateMetadata(ProcessIdentity identity)
         {
             bool changed = false;
-            if (!String.Equals(Name, identity.Name, StringComparison.OrdinalIgnoreCase)) { string oldInitial = Initial; Name = identity.Name; Changed("Name"); if (oldInitial != Initial) Changed("Initial"); changed = true; }
-            if (!String.Equals(Path, identity.Path, StringComparison.OrdinalIgnoreCase)) { Path = identity.Path; Changed("Path"); Changed("PathText"); Changed("Subtitle"); changed = true; }
+            if (!String.Equals(Name, identity.Name, StringComparison.OrdinalIgnoreCase)) { string oldInitial = Initial; Name = identity.Name; Changed("Name"); Changed("InitialBackground"); if (oldInitial != Initial) Changed("Initial"); changed = true; }
+            if (!String.Equals(Path, identity.Path, StringComparison.OrdinalIgnoreCase)) { Path = identity.Path; Changed("Path"); Changed("PathText"); Changed("AllLabel"); Changed("Subtitle"); changed = true; }
             return changed;
         }
         public bool Recount()
@@ -380,9 +446,22 @@ namespace NetPeek
                     expired.Add(endpoint);
                 }
             }
-            foreach (var endpoint in expired) {
-                recount.Add(processOwners[DisplayProcessKey(endpoint.Record.Process)]);
-                RemoveEndpoint(endpoint); changed = true;
+            if (expired.Count != 0) {
+                changed = true;
+                // A large batch can expire at once after resume. Walk each affected
+                // collection backwards once instead of searching it from the front per row.
+                var affected = new HashSet<ProcessView>();
+                foreach (var endpoint in expired) {
+                    string key = DisplayProcessKey(endpoint.Record.Process);
+                    recount.Add(processOwners[key]);
+                    affected.Add(processes[key]);
+                    endpoints.Remove(endpoint.Key);
+                }
+                foreach (var process in affected) {
+                    var rows = process.Endpoints;
+                    for (int i = rows.Count - 1; i >= 0; i--)
+                        if (!endpoints.ContainsKey(rows[i].Key)) rows.RemoveAt(i);
+                }
             }
             HistoryTruncated = truncatedUntilUtc != DateTime.MinValue && snapshot.CapturedAtUtc <= truncatedUntilUtc;
             foreach (var app in Applications.ToList()) {
@@ -438,10 +517,6 @@ namespace NetPeek
             string key = DisplayProcessKey(record.Process) + "|" + tuple;
             int count; duplicates.TryGetValue(key, out count); duplicates[key] = count + 1;
             return count == 0 ? key : key + "|duplicate:" + count;
-        }
-        private void RemoveEndpoint(EndpointView endpoint)
-        {
-            processes[DisplayProcessKey(endpoint.Record.Process)].Endpoints.Remove(endpoint); endpoints.Remove(endpoint.Key);
         }
     }
 

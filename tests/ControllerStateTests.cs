@@ -161,6 +161,21 @@ internal static class ControllerStateTests
         var udpView = app.DisplayProcesses.Single().DisplayEndpoints.First();
         var menu = (ContextMenu)controller.GetType().GetMethod("CreateCopyMenu", Private).Invoke(controller, new object[] { udpView });
         Check(((MenuItem)menu.Items[0]).IsEnabled && !((MenuItem)menu.Items[1]).IsEnabled && ((MenuItem)menu.Items[3]).Header.ToString() == "复制完整记录", "actual copy menu enables local/full copy and disables unavailable UDP remote copy");
+        ((MenuItem)menu.Items[7]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, menu.Items[7]));
+        Check(search.Text == "port:43000" && time.SelectedIndex == 0 && state.SelectedIndex == 0, "follow the observed UDP local port across applications");
+        Click(window, "BackButton");
+        Check(search.Text == "UDP" && time.SelectedIndex == 2, "back restores the exact query and time range");
+        Click(window, "Quick3");
+        Check(search.Text == "UDP" && time.SelectedIndex == 1 && state.SelectedIndex == 3, "status shortcut preserves text and selects current UDP");
+        Click(window, "Quick3");
+        Check(search.Text == "UDP" && time.SelectedIndex == 0 && state.SelectedIndex == 0, "repeating a shortcut restores all observations");
+        Click(window, "PastTime");
+        Check(search.Text == "UDP" && time.SelectedIndex == 2 && list.Items.Count == 1, "history shortcut retains query");
+        Click(window, "NowTime");
+        Check(search.Text == "UDP" && time.SelectedIndex == 1 && list.Items.Count == 0, "current shortcut hides history without losing text");
+        Click(window, "AllTime");
+        Check(time.SelectedIndex == 0 && list.Items.Count == 1, "all-time shortcut restores observations");
+        Check(((TextBlock)window.FindName("TotalCount")).Text == "0" && ((TextBlock)window.FindName("TrendRange")).Text == "0 – 82", "global count stays independent of historical matches and preserves prior complete counts");
         Click(window, "ClearSearchButton");
         Check(time.SelectedIndex == 0 && state.SelectedIndex == 0 && search.Text == "", "clear-search action also resets both endpoint selectors");
     }

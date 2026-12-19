@@ -28,7 +28,7 @@ internal static class LayoutTests
             Console.WriteLine("PRODUCT " + product.Location + " version " + product.GetName().Version);
             WorkAreas();
             List<string> failures = new List<string>();
-            foreach (Size size in new[] { new Size(1180, 800), new Size(720, 480), new Size(640, 360), new Size(512, 360) }) {
+            foreach (Size size in new[] { new Size(1180, 800), new Size(2194, 1234), new Size(1000, 585), new Size(720, 480), new Size(640, 360), new Size(512, 360) }) {
                 try { WindowSize(size); }
                 catch (Exception ex) { failures.Add(ex.Message); Console.Error.WriteLine("FAILED CASE " + size + ": " + ex.Message); }
             }
@@ -41,10 +41,12 @@ internal static class LayoutTests
     {
         MethodInfo convert = layout.GetMethod("LogicalWorkArea", BindingFlags.Static | BindingFlags.NonPublic);
         Check(convert != null, "production work-area conversion is present in the built assembly");
-        foreach (double scale in new[] { 1.0, 1.25, 1.5, 2.0 }) {
+        foreach (double scale in new[] { 1.0, 1.25, 1.5, 1.75, 2.0 }) {
             Size actual = (Size)convert.Invoke(null, new object[] { 1920, 1080, scale, scale });
             Check(Math.Abs(actual.Width * scale - 1920) < 0.001 && Math.Abs(actual.Height * scale - 1080) < 0.001, "1920x1080 work area converts at simulated " + (scale * 100) + "% DPI");
         }
+        Size uhd = (Size)convert.Invoke(null, new object[] { 3840, 2160, 1.75, 1.75 });
+        Check(Math.Abs(uhd.Width * 1.75 - 3840) < 0.001 && Math.Abs(uhd.Height * 1.75 - 2160) < 0.001, "4K work area converts at simulated 175 percent");
         Size small = (Size)convert.Invoke(null, new object[] { 1024, 720, 2.0, 2.0 });
         Check(small.Width == 512 && small.Height == 360, "small 200% work area yields 512x360 DIPs");
         bool rejected = false; try { convert.Invoke(null, new object[] { 1920, 1080, 0.0, 1.0 }); } catch (TargetInvocationException ex) { rejected = ex.InnerException is ArgumentOutOfRangeException; }
@@ -82,7 +84,7 @@ internal static class LayoutTests
             var search = (TextBox)window.FindName("SearchBox"); var time = (ComboBox)window.FindName("TimeFilterBox");
             Check(search.ActualWidth >= 140 && time.ActualWidth >= 120, label + " search and time range retain usable widths");
             Check(list.ActualWidth > 250 && grid.ActualWidth > 250, label + " actual endpoint content has usable width");
-            Check(grid.Columns.Count == 7 && (string)grid.Columns[0].Header == "端点 IP : 端口" && (string)grid.Columns[1].Header == "状态" && (string)grid.Columns[2].Header == "复制", label + " uses stable primary-endpoint/status/copy leading columns");
+            Check(grid.Columns.Count == 7 && (string)grid.Columns[0].Header == "端点 IP : 端口" && (string)grid.Columns[1].Header == "状态" && (string)grid.Columns[2].Header == "操作", label + " uses stable primary-endpoint/status/copy leading columns");
             double frozenWidth = grid.Columns.Take(3).Sum(c => c.ActualWidth);
             Check(frozenWidth <= grid.ActualWidth - 2 && grid.FrozenColumnCount == 3, label + " remote/status/copy fit in the default viewport");
             Check(grid.Columns[1].ActualWidth >= 90 && grid.Columns[2].ActualWidth >= 62 && grid.Columns[3].ActualWidth >= 84 && grid.Columns[5].ActualWidth >= 78 && grid.Columns[6].ActualWidth >= 88,
@@ -92,8 +94,13 @@ internal static class LayoutTests
             Point corner = main.TranslatePoint(new Point(main.ActualWidth, main.ActualHeight), (UIElement)window.Content);
             FrameworkElement clientRoot = (FrameworkElement)window.Content;
             Check(corner.X <= clientRoot.ActualWidth + 1 && corner.Y <= clientRoot.ActualHeight + 1, label + " main content stays inside the client area after standard window chrome");
+            var sidebar = (FrameworkElement)window.FindName("SummaryPanel");
+            if (sidebar.IsMeasureValid && sidebar.Visibility == Visibility.Visible) {
+                var quick = (Button)window.FindName("Quick4");
+                Check(quick.TranslatePoint(new Point(0, quick.ActualHeight), sidebar).Y <= sidebar.ActualHeight + 1, label + " all quick filters fit above the fold");
+            }
             if (size.Width < 700) {
-                Check(((FrameworkElement)window.FindName("RailPanel")).Visibility == Visibility.Collapsed && ((FrameworkElement)window.FindName("CompactActions")).Visibility == Visibility.Visible, label + " retains compact actions without consuming a sidebar column");
+                Check(new[] { "CompactInfoButton", "CompactTrayButton", "CompactExitButton" }.All(n => ((Button)window.FindName(n)).ActualWidth >= 30), label + " retains compact actions without consuming a sidebar column");
             }
             ScrollViewer outer = Descendants<ScrollViewer>(list).First();
             outer.ScrollToVerticalOffset(outer.VerticalOffset + grid.TranslatePoint(new Point(), list).Y);
@@ -190,6 +197,8 @@ internal static class LayoutTests
         }
         ((IList)appType.GetProperty("Processes").GetValue(app, null)).Add(process);
         appType.GetMethod("Recount").Invoke(app, null);
+        Type filter = product.GetType("NetPeek.EndpointFilter", true);
+        filter.GetMethod("Apply").Invoke(Activator.CreateInstance(filter, new object[] { "", 0, 0 }), new[] { app });
         Set(app, "IsExpanded", true); Set(process, "IsExpanded", true);
         return app;
     }
