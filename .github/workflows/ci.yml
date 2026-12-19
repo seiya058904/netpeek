@@ -31,6 +31,8 @@ jobs:
         run: .\tests\run-viewmodel-tests.ps1 -Executable .\dist\NetPeek\NetPeek.exe
       - name: Icon cache tests
         run: .\tests\run-icon-cache-tests.ps1 -Executable .\dist\NetPeek\NetPeek.exe
+      - name: Embedded and Windows Shell icons
+        run: .\tests\Test-ShellIcon.ps1 -Executable .\dist\NetPeek\NetPeek.exe
       - name: Layout tests
         run: .\tests\run-layout-tests.ps1 -Executable .\dist\NetPeek\NetPeek.exe
       - name: Controller state tests
