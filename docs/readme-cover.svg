@@ -1,76 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
-<title id="title">NetPeek</title>
-<desc id="desc">The binocular mark follows paired branches from apps to their endpoints.</desc>
-<defs>
-</defs>
-<rect x="0" y="0" width="1200" height="520" rx="0" fill="#d6f1e0"/>
-<g transform="translate(600 220) scale(-1 1)" >
-<path fill="none" d="M139 -97.2H323L412.8 -187H428" stroke="#1b956f" stroke-width="6"/>
-<circle cx="428" cy="-187" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -78H302L374 -150H435" stroke="#063f36" stroke-width="3"/>
-<circle cx="435" cy="-150" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -58.8H281L335.2 -113H433.6" stroke="#063f36" stroke-width="3"/>
-<circle cx="433.6" cy="-113" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -39.5H260L296.5 -76H457.5" stroke="#063f36" stroke-width="6"/>
-<circle cx="457.5" cy="-76" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -20.3H239L257.7 -39H427.3" stroke="#1b956f" stroke-width="3"/>
-<circle cx="427.3" cy="-39" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -1H218L219 -2H425.3" stroke="#063f36" stroke-width="3"/>
-<circle cx="425.3" cy="-2" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="29.8" r="6" fill="#063f36"/>
-<path fill="none" d="M340 29.8H408L413.2 35H537.3" stroke="#063f36" stroke-width="6"/>
-<circle cx="537.3" cy="35" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="61.2" r="6" fill="#063f36"/>
-<path fill="none" d="M340 61.2H392L402.8 72H531.7" stroke="#063f36" stroke-width="3"/>
-<circle cx="531.7" cy="72" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="92.6" r="6" fill="#063f36"/>
-<path fill="none" d="M340 92.6H376L392.4 109H516.4" stroke="#1b956f" stroke-width="3"/>
-<circle cx="516.4" cy="109" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="124.1" r="6" fill="#063f36"/>
-<path fill="none" d="M340 124.1H360L381.9 146H508.7" stroke="#063f36" stroke-width="6"/>
-<circle cx="508.7" cy="146" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="155.5" r="6" fill="#063f36"/>
-<path fill="none" d="M340 155.5H344L371.5 183H462.1" stroke="#063f36" stroke-width="3"/>
-<circle cx="462.1" cy="183" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-</g>
-<g transform="translate(600 220) scale(1 1)" >
-<path fill="none" d="M139 -97.2H323L412.8 -187H457.8" stroke="#1b956f" stroke-width="6"/>
-<circle cx="457.8" cy="-187" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -78H302L374 -150H453.4" stroke="#063f36" stroke-width="3"/>
-<circle cx="453.4" cy="-150" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -58.8H281L335.2 -113H430.1" stroke="#063f36" stroke-width="3"/>
-<circle cx="430.1" cy="-113" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -39.5H260L296.5 -76H459.1" stroke="#063f36" stroke-width="6"/>
-<circle cx="459.1" cy="-76" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -20.3H239L257.7 -39H470.6" stroke="#1b956f" stroke-width="3"/>
-<circle cx="470.6" cy="-39" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<path fill="none" d="M139 -1H218L219 -2H447.9" stroke="#063f36" stroke-width="3"/>
-<circle cx="447.9" cy="-2" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="29.8" r="6" fill="#063f36"/>
-<path fill="none" d="M340 29.8H408L413.2 35H524.8" stroke="#063f36" stroke-width="6"/>
-<circle cx="524.8" cy="35" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="61.2" r="6" fill="#063f36"/>
-<path fill="none" d="M340 61.2H392L402.8 72H509.9" stroke="#063f36" stroke-width="3"/>
-<circle cx="509.9" cy="72" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="92.6" r="6" fill="#063f36"/>
-<path fill="none" d="M340 92.6H376L392.4 109H487.7" stroke="#1b956f" stroke-width="3"/>
-<circle cx="487.7" cy="109" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="124.1" r="6" fill="#063f36"/>
-<path fill="none" d="M340 124.1H360L381.9 146H482.3" stroke="#063f36" stroke-width="6"/>
-<circle cx="482.3" cy="146" r="10" fill="#6fdbab" stroke="#063f36" stroke-width="4"/>
-<circle cx="340" cy="155.5" r="6" fill="#063f36"/>
-<path fill="none" d="M340 155.5H344L371.5 183H495.9" stroke="#063f36" stroke-width="3"/>
-<circle cx="495.9" cy="183" r="10" fill="#f8f6e8" stroke="#063f36" stroke-width="4"/>
-</g>
-<rect x="284" y="280" width="632" height="131" rx="54" fill="#d6f1e0"/>
-<g transform="translate(600 163) rotate(0) scale(0.68)" >
-<path fill="none" d="M-239-36L-182-153Q-150-204-92-131M92-131Q150-204 182-153L239-36" stroke="#063f36" stroke-width="34" stroke-linecap="round"/>
-<circle cx="-124" cy="32" r="124" fill="#f8f6e8" stroke="#063f36" stroke-width="30"/>
-<circle cx="-113" cy="32" r="51" fill="#063f36"/>
-<circle cx="-99" cy="11" r="14" fill="#f8f6e8"/>
-<circle cx="124" cy="32" r="124" fill="#f8f6e8" stroke="#063f36" stroke-width="30"/>
-<circle cx="113" cy="32" r="51" fill="#063f36"/>
-<circle cx="99" cy="11" r="14" fill="#f8f6e8"/>
-</g>
-<text x="600" y="393" fill="#063f36" font-family="Arial Black,Arial,sans-serif" font-size="130" text-anchor="middle" font-weight="900" letter-spacing="-6">NetPeek</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" role="img" aria-labelledby="title desc">
+  <title id="title">NetPeek</title>
+  <desc id="desc">Your connections, at a glance. A mint owl watches from a branch above a valley at daybreak.</desc>
+  <defs>
+    <linearGradient id="sky" x1=".2" x2="1" y1=".3" y2=".75">
+      <stop stop-color="#ebf9ef"/><stop offset="1" stop-color="#b8ebd8"/>
+    </linearGradient>
+    <linearGradient id="haze" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fffce1"/><stop offset="1" stop-color="#fffce1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1=".25" x2=".9" y1=".6" y2=".5">
+      <stop stop-color="#c6efdc"/><stop offset="1" stop-color="#6fcbb1"/>
+    </linearGradient>
+    <path id="leaf" d="M0 0Q-20 -12 -13 -43Q14 -26 0 0Z"/>
+    <path id="glint" d="M0 -11Q1 -1 10 0Q1 1 0 11Q-1 1 -10 0Q-1 -1 0 -11Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1200V370H0Z"/>
+  <circle cx="913" cy="198" r="169" fill="url(#haze)"/>
+  <path d="M709 0C677 83 711 134 788 159S1013 222 1198 28" fill="none" stroke="white" opacity=".8" stroke-dasharray="4 8" stroke-linecap="round" stroke-width="2"/>
+  <g fill="#fff">
+    <use href="#glint" x="772" y="65"/><use href="#glint" x="1065" y="111"/><use href="#glint" x="647" y="190"/>
+    <circle cx="679" cy="114" r="4"/><circle cx="1021" cy="51" r="4"/>
+  </g>
+  <path fill="#a1dec5" d="M462 370Q592 308 709 237T911 244T1200 146V370Z"/>
+  <path fill="url(#ridge)" d="M0 309C155 289 304 381 507 332S755 257 870 282S1090 220 1200 185V370H0Z"/>
+  <path fill="#2da88d" d="M434 370C594 349 697 291 787 302S945 344 1018 302L1200 206V370Z"/>
+  <path fill="#087865" d="M668 370C789 320 881 379 1008 299Q1127 221 1200 251V370Z"/>
+  <path fill="#095547" d="M1200 270C1100 266 1063 323 922 302S770 203 640 239C787 183 795 259 923 264Q1091 270 1200 180Z"/>
+  <g fill="#095547">
+    <use href="#leaf" transform="translate(745 230) rotate(-28) scale(1.4)"/>
+    <use href="#leaf" transform="translate(725 228) rotate(-67) scale(1.2)"/>
+    <use href="#leaf" transform="translate(1109 239) rotate(-4) scale(1.9)"/>
+    <use href="#leaf" transform="translate(1121 227) rotate(56) scale(2.3)"/>
+  </g>
+  <g fill="#ffc151">
+    <circle cx="777" cy="229" r="8"/><circle cx="1140" cy="173" r="10"/>
+    <use href="#glint" transform="translate(619 120) scale(1.2)"/>
+  </g>
+  <g transform="translate(807 68) scale(1.65)">
+  <path fill="#07574A" d="M6 17Q5 5 16 10L40 20Q64 11 88 20L112 10Q123 5 122 17L120 43C139 147 -11 147 8 43Z"/>
+  <path fill="#18BE91" d="M7 27C17 37 44 23 64 48C84 23 111 37 121 27L123 55C127 135 1 135 5 55Z"/>
+  <path fill="#5DE2AF" d="M7 27C17 37 44 23 64 48C84 23 111 37 121 27Q117 43 99 44L64 68L29 44Q11 43 7 27Z"/>
+  <path fill="#FFFEF3" d="M64 55C77 19 118 35 118 62C118 83 106 91 87 94Q72 96 64 103Q56 96 41 94C22 91 10 83 10 62C10 35 51 19 64 55Z"/>
+  <path fill="#FFAE27" d="M54 82 Q64 73 74 82 L67 93Q64 98 61 93Z"/>
+  <path fill="#063B39" d="M27 62 A14 14 0 1 1 55 62 A14 14 0 1 1 27 62Z"/>
+  <path fill="#063B39" d="M73 62 A14 14 0 1 1 101 62 A14 14 0 1 1 73 62Z"/>
+  <path fill="#FFFFFF" d="M41.5 57 A4.5 4.5 0 1 1 50.5 57 A4.5 4.5 0 1 1 41.5 57Z"/>
+  <path fill="#FFFFFF" d="M87.5 57 A4.5 4.5 0 1 1 96.5 57 A4.5 4.5 0 1 1 87.5 57Z"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="76" y="99" font-size="17" letter-spacing="3.4" font-weight="600" fill="#327563">WINDOWS  /  X64</text>
+    <text x="69" y="209" font-size="112" font-weight="700" letter-spacing="-5" fill="#103f35">NetPeek</text>
+    <text x="76" y="268" font-size="35" fill="#245d50">Your connections, at a glance.</text>
+  </g>
 </svg>

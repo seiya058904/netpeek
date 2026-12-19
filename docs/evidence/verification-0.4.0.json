@@ -1,0 +1,1102 @@
+{
+  "BaselineCommit": "2a10311778e1ffae445a07ba8e6d67d371ff70c5",
+  "SHA256": {
+    "A": "FD1DB30D3600DFCAD76D18C43CDFBD3B578A6CFCA67E7CF0E86F64BAB6819A20",
+    "B": "CC98EE95AD5CDB44EB96DD7DFCD0013B815196663552A1C4D2136A5AD716A38A"
+  },
+  "Release": "0.4.0",
+  "Offline": {
+    "controller-state": 43,
+    "core": 20,
+    "icon-cache": 13,
+    "layout": 176,
+    "viewmodel": 96
+  },
+  "UI": {
+    "gui": {
+      "Passed": [
+        "Warning and help visible",
+        "Minimum-window connection viewport",
+        "Copy column horizontally reachable",
+        "Minimum-window measured layout",
+        "Real endpoint detail scrolled",
+        "Selection retained across real snapshot 1",
+        "Scroll retained across real snapshot 1",
+        "Selection retained across real snapshot 2",
+        "Scroll retained across real snapshot 2",
+        "Selection retained across real snapshot 3",
+        "Scroll retained across real snapshot 3",
+        "Search empty state",
+        "Escape restores list",
+        "Reset filters restores all",
+        "Real endpoint rows materialized",
+        "Copy endpoint clipboard equality",
+        "Original clipboard restored",
+        "Pause preserves timestamp",
+        "Resume updates timestamp",
+        "Tray hide",
+        "Single-instance activation exit",
+        "Single-instance restores same window",
+        "Unique real-icon fixture appears",
+        "Icon fixture exits",
+        "App disappears after history retention",
+        "Fixture restarts with new PID",
+        "Reappeared app gets icon on new view",
+        "Eight-process actual endpoint group",
+        "Multi-process details render"
+      ],
+      "Inconclusive": [
+        "Keyboard focus retention observation",
+        "Search keyboard focus observation"
+      ]
+    },
+    "clipboard": {
+      "Passed": [
+        "Live owned fixture isolated",
+        "IPv4 quick copy reaches clipboard",
+        "Menu local copy",
+        "Menu remote copy",
+        "Sampling continues with copy menu open",
+        "Full copy freezes menu-open observation",
+        "Full record carries provenance",
+        "IPv6 quick copy reaches clipboard",
+        "Menu local copy",
+        "Menu remote copy",
+        "Sampling continues with copy menu open",
+        "Full copy freezes menu-open observation",
+        "Full record carries provenance",
+        "Unavailable remote action disabled",
+        "Listener/UDP local copy",
+        "Unavailable remote action disabled",
+        "Listener/UDP local copy",
+        "Closed UDP becomes history",
+        "History filter isolates closed binding",
+        "Historical full record reaches clipboard",
+        "Historical copy remains explicit",
+        "Right-click copy reaches clipboard",
+        "Inspect historical record",
+        "Pivot from UDP",
+        "Return to history",
+        "Help is nonmodal",
+        "Escape closes only help",
+        "Warning details contain the full message",
+        "Original clipboard restored"
+      ],
+      "Inconclusive": []
+    }
+  },
+  "Refresh": {
+    "Baseline": {
+      "EndpointFixtureCount": 512,
+      "ApplicationNotifications": 0,
+      "ProcessNotifications": 0,
+      "EndpointNotifications": 0,
+      "CollectionNotifications": 0,
+      "LastSeenAccurate": true,
+      "UnknownApplicationReused": true,
+      "UnknownProcessReused": true,
+      "UnknownEndpointReused": true,
+      "UnknownExpansionRetained": true,
+      "UnknownRawEpochStillDistinct": true,
+      "UnknownRemainsUnverified": true
+    },
+    "Candidate": {
+      "EndpointFixtureCount": 512,
+      "ApplicationNotifications": 0,
+      "ProcessNotifications": 0,
+      "EndpointNotifications": 0,
+      "CollectionNotifications": 0,
+      "LastSeenAccurate": true,
+      "UnknownApplicationReused": true,
+      "UnknownProcessReused": true,
+      "UnknownEndpointReused": true,
+      "UnknownExpansionRetained": true,
+      "UnknownRawEpochStillDistinct": true,
+      "UnknownRemainsUnverified": true
+    }
+  },
+  "MinimumWindow": {
+    "GetDpiForWindow": 96,
+    "LogicalWindowWidth": 720,
+    "LogicalWindowHeight": 480,
+    "LogicalContentWidth": 704,
+    "LogicalContentHeight": 441,
+    "ListViewportHeight": 247,
+    "GridWidth": 635,
+    "GridHeight": 276,
+    "GridFrozenColumns": 3,
+    "RealizedEndpointRows": 7
+  },
+  "Filter": [
+    {
+      "Label": "A",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 3.9122000000000003,
+      "P95Milliseconds": 9.3909,
+      "MaximumMilliseconds": 9.753400000000001
+    },
+    {
+      "Label": "B",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 2.9319,
+      "P95Milliseconds": 5.5532,
+      "MaximumMilliseconds": 6.4224000000000006
+    },
+    {
+      "Label": "B",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 3.0027,
+      "P95Milliseconds": 5.2607,
+      "MaximumMilliseconds": 5.4069
+    },
+    {
+      "Label": "A",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 4.171,
+      "P95Milliseconds": 5.3952,
+      "MaximumMilliseconds": 5.487
+    },
+    {
+      "Label": "B",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 2.8645,
+      "P95Milliseconds": 3.1631,
+      "MaximumMilliseconds": 4.947
+    },
+    {
+      "Label": "A",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 3.8128,
+      "P95Milliseconds": 4.9261,
+      "MaximumMilliseconds": 6.4233
+    },
+    {
+      "Label": "A",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 3.9099000000000004,
+      "P95Milliseconds": 5.5788,
+      "MaximumMilliseconds": 6.494800000000001
+    },
+    {
+      "Label": "B",
+      "Samples": 48,
+      "Applications": 40,
+      "Current": 4000,
+      "Historical": 12000,
+      "MedianMilliseconds": 2.7516000000000003,
+      "P95Milliseconds": 2.9997000000000003,
+      "MaximumMilliseconds": 3.4371
+    }
+  ],
+  "Search": [
+    {
+      "Label": "A",
+      "Timings": [
+        {
+          "Match": false,
+          "Milliseconds": 175.62990000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 243.0303
+        },
+        {
+          "Match": false,
+          "Milliseconds": 187.5739
+        },
+        {
+          "Match": true,
+          "Milliseconds": 225.161
+        },
+        {
+          "Match": false,
+          "Milliseconds": 197.2107
+        },
+        {
+          "Match": true,
+          "Milliseconds": 227.96640000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 159.9015
+        },
+        {
+          "Match": true,
+          "Milliseconds": 244.73180000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 157.8197
+        },
+        {
+          "Match": true,
+          "Milliseconds": 232.633
+        },
+        {
+          "Match": false,
+          "Milliseconds": 189.91670000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 227.8103
+        }
+      ]
+    },
+    {
+      "Label": "B",
+      "Timings": [
+        {
+          "Match": false,
+          "Milliseconds": 114.73310000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 206.9454
+        },
+        {
+          "Match": false,
+          "Milliseconds": 119.64850000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 190.6373
+        },
+        {
+          "Match": false,
+          "Milliseconds": 119.8275
+        },
+        {
+          "Match": true,
+          "Milliseconds": 205.2953
+        },
+        {
+          "Match": false,
+          "Milliseconds": 118.99480000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 190.33800000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 123.64420000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 192.0706
+        },
+        {
+          "Match": false,
+          "Milliseconds": 105.7364
+        },
+        {
+          "Match": true,
+          "Milliseconds": 174.054
+        }
+      ]
+    },
+    {
+      "Label": "B",
+      "Timings": [
+        {
+          "Match": false,
+          "Milliseconds": 119.2317
+        },
+        {
+          "Match": true,
+          "Milliseconds": 213.84050000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 114.7916
+        },
+        {
+          "Match": true,
+          "Milliseconds": 204.3762
+        },
+        {
+          "Match": false,
+          "Milliseconds": 122.10170000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 206.8716
+        },
+        {
+          "Match": false,
+          "Milliseconds": 119.18430000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 206.95700000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 118.9278
+        },
+        {
+          "Match": true,
+          "Milliseconds": 177.19660000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 114.45500000000001
+        },
+        {
+          "Match": true,
+          "Milliseconds": 197.6841
+        }
+      ]
+    },
+    {
+      "Label": "A",
+      "Timings": [
+        {
+          "Match": false,
+          "Milliseconds": 182.99290000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 227.9815
+        },
+        {
+          "Match": false,
+          "Milliseconds": 188.9043
+        },
+        {
+          "Match": true,
+          "Milliseconds": 223.3324
+        },
+        {
+          "Match": false,
+          "Milliseconds": 163.5405
+        },
+        {
+          "Match": true,
+          "Milliseconds": 215.9206
+        },
+        {
+          "Match": false,
+          "Milliseconds": 151.9717
+        },
+        {
+          "Match": true,
+          "Milliseconds": 224.4135
+        },
+        {
+          "Match": false,
+          "Milliseconds": 197.4032
+        },
+        {
+          "Match": true,
+          "Milliseconds": 230.86200000000002
+        },
+        {
+          "Match": false,
+          "Milliseconds": 174.06650000000002
+        },
+        {
+          "Match": true,
+          "Milliseconds": 240.2691
+        }
+      ]
+    }
+  ],
+  "WpfBenchSha256": "17C59DB878E79AF5EBD82D71FA4A66EEBD1E4F610F820E8C24C2ADF353B4028A",
+  "Wpf": [
+    {
+      "Label": "A",
+      "Expand": [
+        {
+          "Milliseconds": 6.7606,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 3.7528,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 3.6292,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        }
+      ],
+      "Runs": {
+        "overview": {
+          "EndpointsBefore": 2502,
+          "EndpointsAfter": 2496,
+          "ElapsedSeconds": 6.1144519,
+          "CpuCyclesPerSecond": 108051422.56495632,
+          "CpuPercentOfOneCore": 0.25554211980962677,
+          "PeakPrivateBytes": 116113408,
+          "PeakWorkingSetBytes": 128397312,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "expanded": {
+          "EndpointsBefore": 2503,
+          "EndpointsAfter": 2495,
+          "ElapsedSeconds": 6.1062223,
+          "CpuCyclesPerSecond": 92892824.25895303,
+          "CpuPercentOfOneCore": 0.2558865241443961,
+          "PeakPrivateBytes": 119590912,
+          "PeakWorkingSetBytes": 133046272,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "background": {
+          "EndpointsBefore": 2495,
+          "EndpointsAfter": 2507,
+          "ElapsedSeconds": 6.1082994,
+          "CpuCyclesPerSecond": 79140493.01512627,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 121495552,
+          "PeakWorkingSetBytes": 134955008,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 7,
+          "ForegroundSamples": 0
+        },
+        "tray": {
+          "EndpointsBefore": 2511,
+          "EndpointsAfter": 2501,
+          "ElapsedSeconds": 6.1182027,
+          "CpuCyclesPerSecond": 74279258.18802963,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 128131072,
+          "PeakWorkingSetBytes": 138915840,
+          "VisibleSamples": 0,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        }
+      }
+    },
+    {
+      "Label": "B",
+      "Expand": [
+        {
+          "Milliseconds": 4.976500000000001,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 2.5266,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 2.5344,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        }
+      ],
+      "Runs": {
+        "overview": {
+          "EndpointsBefore": 2534,
+          "EndpointsAfter": 2549,
+          "ElapsedSeconds": 6.1465692,
+          "CpuCyclesPerSecond": 127525634.95095769,
+          "CpuPercentOfOneCore": 0.25420685087219064,
+          "PeakPrivateBytes": 115834880,
+          "PeakWorkingSetBytes": 128184320,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "expanded": {
+          "EndpointsBefore": 2565,
+          "EndpointsAfter": 2579,
+          "ElapsedSeconds": 6.1395473,
+          "CpuCyclesPerSecond": 97899024.7375405,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 127610880,
+          "PeakWorkingSetBytes": 138104832,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "background": {
+          "EndpointsBefore": 2581,
+          "EndpointsAfter": 2593,
+          "ElapsedSeconds": 6.1170282,
+          "CpuCyclesPerSecond": 79979551.34488346,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 127877120,
+          "PeakWorkingSetBytes": 138399744,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 7,
+          "ForegroundSamples": 0
+        },
+        "tray": {
+          "EndpointsBefore": 2593,
+          "EndpointsAfter": 2613,
+          "ElapsedSeconds": 6.1329082,
+          "CpuCyclesPerSecond": 71733480.37396027,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 130416640,
+          "PeakWorkingSetBytes": 138752000,
+          "VisibleSamples": 0,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        }
+      }
+    },
+    {
+      "Label": "B",
+      "Expand": [
+        {
+          "Milliseconds": 5.1962,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 2.7145,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 2.5725000000000002,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        }
+      ],
+      "Runs": {
+        "overview": {
+          "EndpointsBefore": 2617,
+          "EndpointsAfter": 2626,
+          "ElapsedSeconds": 6.090941,
+          "CpuCyclesPerSecond": 105332544.83995166,
+          "CpuPercentOfOneCore": 0.7695855205295865,
+          "PeakPrivateBytes": 116011008,
+          "PeakWorkingSetBytes": 128131072,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "expanded": {
+          "EndpointsBefore": 2624,
+          "EndpointsAfter": 2623,
+          "ElapsedSeconds": 6.1243237,
+          "CpuCyclesPerSecond": 93170604.29056029,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 128434176,
+          "PeakWorkingSetBytes": 138948608,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "background": {
+          "EndpointsBefore": 2625,
+          "EndpointsAfter": 2637,
+          "ElapsedSeconds": 6.1473254,
+          "CpuCyclesPerSecond": 76524080.21218464,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 128438272,
+          "PeakWorkingSetBytes": 138973184,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 7,
+          "ForegroundSamples": 0
+        },
+        "tray": {
+          "EndpointsBefore": 2631,
+          "EndpointsAfter": 2659,
+          "ElapsedSeconds": 6.1269111,
+          "CpuCyclesPerSecond": 90038548.4620464,
+          "CpuPercentOfOneCore": 0.510044939284332,
+          "PeakPrivateBytes": 133193728,
+          "PeakWorkingSetBytes": 141451264,
+          "VisibleSamples": 0,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        }
+      }
+    },
+    {
+      "Label": "A",
+      "Expand": [
+        {
+          "Milliseconds": 6.596100000000001,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 5.6197,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        },
+        {
+          "Milliseconds": 3.9075,
+          "TargetRealizedRows": 8,
+          "TargetCurrentEndpointCount": 2049
+        }
+      ],
+      "Runs": {
+        "overview": {
+          "EndpointsBefore": 2702,
+          "EndpointsAfter": 2730,
+          "ElapsedSeconds": 6.1182959,
+          "CpuCyclesPerSecond": 119707367.37332368,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 118853632,
+          "PeakWorkingSetBytes": 130957312,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "expanded": {
+          "EndpointsBefore": 2740,
+          "EndpointsAfter": 2765,
+          "ElapsedSeconds": 6.1311351,
+          "CpuCyclesPerSecond": 110196446.00556919,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 123564032,
+          "PeakWorkingSetBytes": 136822784,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        },
+        "background": {
+          "EndpointsBefore": 2766,
+          "EndpointsAfter": 2798,
+          "ElapsedSeconds": 6.1214017,
+          "CpuCyclesPerSecond": 87775162.01885591,
+          "CpuPercentOfOneCore": 0,
+          "PeakPrivateBytes": 124620800,
+          "PeakWorkingSetBytes": 137850880,
+          "VisibleSamples": 7,
+          "MinimizedSamples": 7,
+          "ForegroundSamples": 0
+        },
+        "tray": {
+          "EndpointsBefore": 2797,
+          "EndpointsAfter": 2831,
+          "ElapsedSeconds": 6.1150113,
+          "CpuCyclesPerSecond": 90916293.1555008,
+          "CpuPercentOfOneCore": 0.2555187428680631,
+          "PeakPrivateBytes": 134279168,
+          "PeakWorkingSetBytes": 142188544,
+          "VisibleSamples": 0,
+          "MinimizedSamples": 0,
+          "ForegroundSamples": 0
+        }
+      }
+    }
+  ],
+  "Standalone": [
+    {
+      "Label": "A",
+      "SHA256": "FD1DB30D3600DFCAD76D18C43CDFBD3B578A6CFCA67E7CF0E86F64BAB6819A20",
+      "FrameMs": 225.38,
+      "DataMs": 278.59,
+      "Endpoints": 2561,
+      "Applications": 52,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.2238778,
+        "Samples": 50,
+        "CyclesPerSecond": 67130573.85166885,
+        "PeakPrivate": 115900416.0,
+        "PeakWS": 124977152.0,
+        "StartPrivate": 105455616,
+        "EndPrivate": 114601984,
+        "StartHandles": 1018,
+        "EndHandles": 1085
+      },
+      "Minimized": {
+        "Seconds": 8.222582300000001,
+        "Samples": 56,
+        "CyclesPerSecond": 40420951.70029493,
+        "PeakPrivate": 118452224.0,
+        "PeakWS": 128544768.0,
+        "StartPrivate": 114601984,
+        "EndPrivate": 112816128,
+        "StartHandles": 1085,
+        "EndHandles": 1084
+      }
+    },
+    {
+      "Label": "B",
+      "SHA256": "CC98EE95AD5CDB44EB96DD7DFCD0013B815196663552A1C4D2136A5AD716A38A",
+      "FrameMs": 216.91,
+      "DataMs": 260.06,
+      "Endpoints": 2561,
+      "Applications": 51,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.1937952,
+        "Samples": 50,
+        "CyclesPerSecond": 65496733.43068179,
+        "PeakPrivate": 116490240.0,
+        "PeakWS": 123187200.0,
+        "StartPrivate": 106229760,
+        "EndPrivate": 112107520,
+        "StartHandles": 1017,
+        "EndHandles": 1078
+      },
+      "Minimized": {
+        "Seconds": 8.198664899999999,
+        "Samples": 57,
+        "CyclesPerSecond": 37035535.26135701,
+        "PeakPrivate": 115482624.0,
+        "PeakWS": 125878272.0,
+        "StartPrivate": 112107520,
+        "EndPrivate": 115482624,
+        "StartHandles": 1078,
+        "EndHandles": 1077
+      }
+    },
+    {
+      "Label": "B",
+      "SHA256": "CC98EE95AD5CDB44EB96DD7DFCD0013B815196663552A1C4D2136A5AD716A38A",
+      "FrameMs": 216.88,
+      "DataMs": 259.3,
+      "Endpoints": 2544,
+      "Applications": 51,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.2157359,
+        "Samples": 50,
+        "CyclesPerSecond": 67917988.94119759,
+        "PeakPrivate": 116932608.0,
+        "PeakWS": 124870656.0,
+        "StartPrivate": 106823680,
+        "EndPrivate": 115171328,
+        "StartHandles": 1025,
+        "EndHandles": 1080
+      },
+      "Minimized": {
+        "Seconds": 8.2161783,
+        "Samples": 57,
+        "CyclesPerSecond": 39450528.112322,
+        "PeakPrivate": 121618432.0,
+        "PeakWS": 128516096.0,
+        "StartPrivate": 115171328,
+        "EndPrivate": 121618432,
+        "StartHandles": 1080,
+        "EndHandles": 1079
+      }
+    },
+    {
+      "Label": "A",
+      "SHA256": "FD1DB30D3600DFCAD76D18C43CDFBD3B578A6CFCA67E7CF0E86F64BAB6819A20",
+      "FrameMs": 211.83,
+      "DataMs": 259.49,
+      "Endpoints": 2525,
+      "Applications": 51,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.1799266,
+        "Samples": 50,
+        "CyclesPerSecond": 65914920.06786467,
+        "PeakPrivate": 115003392.0,
+        "PeakWS": 124776448.0,
+        "StartPrivate": 106831872,
+        "EndPrivate": 115003392,
+        "StartHandles": 1029,
+        "EndHandles": 1084
+      },
+      "Minimized": {
+        "Seconds": 8.2208446,
+        "Samples": 57,
+        "CyclesPerSecond": 37799359.812737495,
+        "PeakPrivate": 117399552.0,
+        "PeakWS": 127291392.0,
+        "StartPrivate": 115003392,
+        "EndPrivate": 112381952,
+        "StartHandles": 1084,
+        "EndHandles": 1083
+      }
+    },
+    {
+      "Label": "B",
+      "SHA256": "CC98EE95AD5CDB44EB96DD7DFCD0013B815196663552A1C4D2136A5AD716A38A",
+      "FrameMs": 223.51,
+      "DataMs": 269.86,
+      "Endpoints": 2856,
+      "Applications": 51,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.2199923,
+        "Samples": 50,
+        "CyclesPerSecond": 73725566.14195369,
+        "PeakPrivate": 118902784.0,
+        "PeakWS": 125362176.0,
+        "StartPrivate": 106545152,
+        "EndPrivate": 118902784,
+        "StartHandles": 1018,
+        "EndHandles": 1085
+      },
+      "Minimized": {
+        "Seconds": 8.2050601,
+        "Samples": 57,
+        "CyclesPerSecond": 36007360.628595516,
+        "PeakPrivate": 123351040.0,
+        "PeakWS": 129863680.0,
+        "StartPrivate": 118902784,
+        "EndPrivate": 118177792,
+        "StartHandles": 1085,
+        "EndHandles": 1079
+      }
+    },
+    {
+      "Label": "A",
+      "SHA256": "FD1DB30D3600DFCAD76D18C43CDFBD3B578A6CFCA67E7CF0E86F64BAB6819A20",
+      "FrameMs": 232.44,
+      "DataMs": 280.4,
+      "Endpoints": 2875,
+      "Applications": 53,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.1777744,
+        "Samples": 51,
+        "CyclesPerSecond": 69013749.2665486,
+        "PeakPrivate": 117600256.0,
+        "PeakWS": 127127552.0,
+        "StartPrivate": 103677952,
+        "EndPrivate": 117600256,
+        "StartHandles": 1018,
+        "EndHandles": 1082
+      },
+      "Minimized": {
+        "Seconds": 8.2099112,
+        "Samples": 56,
+        "CyclesPerSecond": 35115140.5876351,
+        "PeakPrivate": 118857728.0,
+        "PeakWS": 128540672.0,
+        "StartPrivate": 117600256,
+        "EndPrivate": 113795072,
+        "StartHandles": 1082,
+        "EndHandles": 1081
+      }
+    },
+    {
+      "Label": "A",
+      "SHA256": "FD1DB30D3600DFCAD76D18C43CDFBD3B578A6CFCA67E7CF0E86F64BAB6819A20",
+      "FrameMs": 265.45,
+      "DataMs": 313.88,
+      "Endpoints": 2889,
+      "Applications": 52,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.1794447,
+        "Samples": 49,
+        "CyclesPerSecond": 71077858.37833221,
+        "PeakPrivate": 117293056.0,
+        "PeakWS": 127148032.0,
+        "StartPrivate": 113483776,
+        "EndPrivate": 117293056,
+        "StartHandles": 1081,
+        "EndHandles": 1084
+      },
+      "Minimized": {
+        "Seconds": 8.174511200000001,
+        "Samples": 57,
+        "CyclesPerSecond": 44225160.52091285,
+        "PeakPrivate": 118304768.0,
+        "PeakWS": 128249856.0,
+        "StartPrivate": 117293056,
+        "EndPrivate": 114479104,
+        "StartHandles": 1084,
+        "EndHandles": 1083
+      }
+    },
+    {
+      "Label": "B",
+      "SHA256": "CC98EE95AD5CDB44EB96DD7DFCD0013B815196663552A1C4D2136A5AD716A38A",
+      "FrameMs": 247.52,
+      "DataMs": 292.17,
+      "Endpoints": 2808,
+      "Applications": 53,
+      "Applied": 9,
+      "FixtureEndpoints": 2049,
+      "Visible": {
+        "Seconds": 8.1673538,
+        "Samples": 50,
+        "CyclesPerSecond": 69064236.69316247,
+        "PeakPrivate": 116277248.0,
+        "PeakWS": 125329408.0,
+        "StartPrivate": 100171776,
+        "EndPrivate": 114823168,
+        "StartHandles": 1006,
+        "EndHandles": 1080
+      },
+      "Minimized": {
+        "Seconds": 8.1904312,
+        "Samples": 57,
+        "CyclesPerSecond": 38104504.192648605,
+        "PeakPrivate": 120041472.0,
+        "PeakWS": 130297856.0,
+        "StartPrivate": 114823168,
+        "EndPrivate": 117903360,
+        "StartHandles": 1080,
+        "EndHandles": 1084
+      }
+    }
+  ],
+  "LongerRun": {
+    "Label": "B",
+    "SHA256": "CC98EE95AD5CDB44EB96DD7DFCD0013B815196663552A1C4D2136A5AD716A38A",
+    "FrameMs": 221.86,
+    "DataMs": 265.42,
+    "Endpoints": 2637,
+    "Applications": 51,
+    "Applied": 53,
+    "FixtureEndpoints": 2049,
+    "Visible": {
+      "Seconds": 75.1894173,
+      "Samples": 305,
+      "CyclesPerSecond": 56399126.7159348,
+      "PeakPrivate": 124444672.0,
+      "PeakWS": 131452928.0,
+      "StartPrivate": 104771584,
+      "EndPrivate": 119615488,
+      "StartHandles": 1014,
+      "EndHandles": 1071
+    },
+    "Minimized": {
+      "Seconds": 75.0395096,
+      "Samples": 311,
+      "CyclesPerSecond": 30838998.62000164,
+      "PeakPrivate": 120782848.0,
+      "PeakWS": 127959040.0,
+      "StartPrivate": 118104064,
+      "EndPrivate": 118206464,
+      "StartHandles": 1070,
+      "EndHandles": 1071
+    }
+  },
+  "Integration": {
+    "Passed": true,
+    "Elevated": false,
+    "LiveSocketsEnabled": true,
+    "StressConnections": 512,
+    "ExternalProbeSkipped": false,
+    "GuiSmokeSkipped": false,
+    "ExplicitSmokeFaultCases": [
+      "empty-snapshot",
+      "ui-after-report",
+      "capture-always"
+    ],
+    "Checks": [
+      "Ordinary permissions",
+      "passive complete exit",
+      "passive report identity/time",
+      "passive all tables",
+      "Passive stable TCP tuple/PID/state comparison",
+      "Passive TCP evidence present",
+      "Passive stable UDP tuple/PID/state comparison",
+      "Passive UDP evidence present",
+      "Passive UDP semantics",
+      "controlled complete exit",
+      "controlled report identity/time",
+      "controlled all tables",
+      "System TCP fixture 127.0.0.1",
+      "TCP count 127.0.0.1",
+      "TCP tuples/state/PID 127.0.0.1",
+      "System TCP fixture ::1",
+      "TCP count ::1",
+      "TCP tuples/state/PID ::1",
+      "UDP endpoint/PID 127.0.0.1",
+      "UDP semantics 127.0.0.1",
+      "UDP endpoint/PID ::1",
+      "UDP semantics ::1",
+      "external complete exit",
+      "external report identity/time",
+      "external all tables",
+      "External system connection",
+      "External tuple/PID/state",
+      "before_exit complete exit",
+      "before_exit report identity/time",
+      "before_exit all tables",
+      "Child before exit",
+      "Child fixture exited",
+      "after_exit complete exit",
+      "after_exit report identity/time",
+      "after_exit all tables",
+      "Exited process disappears",
+      "smoke exit cleanup",
+      "smoke exit code",
+      "smoke evidence present",
+      "smoke invocation identity",
+      "smoke report freshness",
+      "smoke final report",
+      "smoke explicit success",
+      "smoke valid applied snapshot",
+      "smoke_empty exit cleanup",
+      "smoke_empty exit code",
+      "smoke_empty evidence present",
+      "smoke_empty invocation identity",
+      "smoke_empty report freshness",
+      "smoke_empty final report",
+      "smoke_empty explicit success",
+      "smoke_empty valid applied snapshot",
+      "Complete empty snapshot is valid",
+      "smoke_ui_error exit cleanup",
+      "smoke_ui_error exit code",
+      "smoke_ui_error evidence present",
+      "smoke_ui_error invocation identity",
+      "smoke_ui_error report freshness",
+      "smoke_ui_error final report",
+      "smoke_ui_error explicit success",
+      "smoke_ui_error valid applied snapshot",
+      "UI failure invalidates earlier report",
+      "smoke_capture_error exit cleanup",
+      "smoke_capture_error exit code",
+      "smoke_capture_error evidence present",
+      "smoke_capture_error invocation identity",
+      "smoke_capture_error report freshness",
+      "smoke_capture_error final report",
+      "smoke_capture_error explicit success",
+      "smoke_capture_error capture failure stays failure"
+    ]
+  },
+  "IconSha256": "B371CD70D37C043B71B1D59AAC6DA7C1D0F2C26BBDB5A66DCE3BA68B27A20DAE",
+  "ShellSizes": [
+    16,
+    20,
+    24,
+    28,
+    32,
+    36,
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    96,
+    128,
+    256
+  ]
+}

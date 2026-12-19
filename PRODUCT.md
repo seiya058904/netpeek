@@ -12,12 +12,12 @@ Delegated by the user's supplied brief: C# / WPF on .NET Framework 4.8 with Wind
 People who want to open a lightweight desktop utility and immediately understand which applications have network endpoints, and where their current TCP connections lead. Exact IP/port and process identity take precedence over speculative insights.
 
 ## Capabilities and constraints
-Application list with real executable icons; expandable process and endpoint detail; search, simple filters, address copying, pause display refresh, retry, tray and explicit exit. TCP/UDP and IPv4/IPv6. Stable identity, bounded recent history, background collection decoupled from rendering. No bandwidth, packet capture, firewall, process control, threat scoring, maps, geolocation, AI, device surveillance or enterprise functions.
+An application list with executable icons, expandable process and endpoint details, exact IP and port lookups, observation history, copying, pause, retry, tray and explicit exit. TCP/UDP and IPv4/IPv6. Stable identity, bounded recent history, background collection decoupled from rendering. No bandwidth, packet capture, firewall, process control, threat scoring, maps, geolocation, AI, device surveillance or enterprise functions.
 
 ## Brand commitments
-Name: NetPeek. Repository slug: `netpeek`. Tagline: “Your connections, at a glance.” Friendly, light cartoon detailing, soft bright colors, rounded components, readable type, quiet short interactions. No constantly moving decoration. The user authorized the implementer to decide visual details.
+Name: NetPeek. Repository slug: `netpeek`. Tagline: “Your connections, at a glance.” A mint owl with a deep green brow and amber beak. A soft green sidebar, white application rows and a live endpoint count trace. Use position, text and exact counts alongside color. Motion follows user input and sampling.
 
-## Evidence
+## Historical starting point
 User-supplied Snitch-Remix-Codex-Prompt.md dated audit 2026-10-29. Upstream https://github.com/aixisstudio/Snitch at 062f2a8c3ba95ac811988710579874100d667956. Current workstation Windows 11 Enterprise build 22631, .NET Framework 4.8.09032. No Npcap available. No existing local code or design.
 
 ## Principles
