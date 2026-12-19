@@ -45,26 +45,46 @@ internal static partial class WpfHarness
         }
         lastClipboardSequence = GetClipboardSequenceNumber(); clipboardPreserved = true;
     }
-    private static void RestoreClipboard()
+    private static async Task RestoreClipboard(bool dispatch)
     {
         if (!clipboardPreserved) return;
         try {
             if (GetClipboardSequenceNumber() != lastClipboardSequence) {
+                clipboardPreserved = false;
                 guiChecks.Add(new { Passed = (bool?)null, Name = "Clipboard restore skipped", Detail = "Clipboard changed outside the last verified test write; preserved the newer clipboard." });
                 return;
             }
-            for (int attempt = 0; attempt < 4; attempt++) {
-                try { if (savedClipboard.GetFormats(false).Length == 0) Clipboard.Clear(); else Clipboard.SetDataObject(savedClipboard, true); }
-                catch (COMException) { /* Clipboard managers may accept the data but block OLE flush. Verify the actual result. */ }
-                if (ClipboardMatchesBackup()) {
+            for (int attempt = 0; attempt < 5; attempt++) {
+                // A successful write may be followed by a busy OpenClipboard on readback.
+                // After a sequence change retry verification only, never the write.
+                if (GetClipboardSequenceNumber() == lastClipboardSequence) {
+                    try { if (savedClipboard.GetFormats(false).Length == 0) Clipboard.Clear(); else Clipboard.SetDataObject(savedClipboard, true); }
+                    catch (COMException) { /* OLE may have accepted the data before failing to flush. */ }
+                }
+                // Let the STA process delayed rendering and clipboard manager messages.
+                if (dispatch) await Task.Delay(150 * (attempt + 1));
+                bool verified = false;
+                try { verified = ClipboardMatchesBackup(); }
+                catch (COMException) { Progress("clipboard verification busy"); }
+                if (verified) {
                     clipboardPreserved = false;
                     Check(true, "Original clipboard restored", "Every materialized original format compared equal; contents stayed in memory only.");
                     return;
                 }
-                System.Threading.Thread.Sleep(50 * (attempt + 1));
+                if (!dispatch) System.Threading.Thread.Sleep(50 * (attempt + 1));
             }
             throw new InvalidOperationException("Original clipboard formats did not compare equal after restoration.");
         } catch (Exception error) { failure = (failure == null ? "" : failure + Environment.NewLine) + "Clipboard restoration failed: " + error.GetType().Name + ": " + error.Message; }
+    }
+    private static async void ResumeGuiAfterCopy()
+    {
+        try {
+            await RestoreClipboard(true);
+            Click("PauseButton");
+            pausedText = ((TextBlock)window.FindName("LastUpdated")).Text;
+            GuiDelay(2500, true);
+        }
+        catch (Exception error) { Fail(error); }
     }
     private static bool ClipboardMatchesBackup()
     {
@@ -203,6 +223,19 @@ internal static partial class WpfHarness
             // Exercise the right-click route independently of the explicit arrow.
             var rightMenu = OpenClipboardMenu(udp, true);
             await CopyAndCheck((MenuItem)rightMenu.Items[0], "127.0.0.1:" + clipboardUdpPort, "Right-click copy reaches clipboard"); rightMenu.IsOpen = false;
+            var inspectMenu = OpenClipboardMenu(udp, false);
+            var inspect = (MenuItem)inspectMenu.Items[5];
+            inspect.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, inspect)); inspectMenu.IsOpen = false;
+            var details = window.OwnedWindows.Cast<Window>().Single();
+            Check(Visuals(details).OfType<TextBox>().Single().Text == historyText, "Inspect historical record", "Selectable content equals the last observed UDP record.");
+            details.Close();
+            var lookupMenu = OpenClipboardMenu(udp, false);
+            var lookup = (MenuItem)lookupMenu.Items[6];
+            lookup.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, lookup)); lookupMenu.IsOpen = false;
+            await Task.Delay(200);
+            Check(((TextBox)window.FindName("SearchBox")).Text == "ip:127.0.0.1", "Pivot from UDP", "The unavailable remote was not inferred.");
+            Click("BackButton");
+            Check(((ComboBox)window.FindName("TimeFilterBox")).SelectedIndex == 2, "Return to history", "Back restores the original time filter.");
             Click("InfoButton"); var help = window.OwnedWindows.Cast<Window>().Single();
             Check(help.IsVisible && window.IsEnabled, "Help is nonmodal", "The actual owned help window is open without disabling the main window.");
             help.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(help), Environment.TickCount, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
@@ -211,7 +244,7 @@ internal static partial class WpfHarness
             var warning = window.OwnedWindows.Cast<Window>().Single();
             Check(Visuals(warning).OfType<TextBox>().Single().Text.Contains(((TextBlock)window.FindName("WarningText")).Text), "Warning details contain the full message", "Paused snapshot warning opens as selectable full text.");
             warning.Close(); Click("PauseButton");
-            RestoreClipboard(); completed = true; window.Close();
+            await RestoreClipboard(true); completed = true; window.Close();
         } catch (Exception error) { Fail(error); }
     }
 }

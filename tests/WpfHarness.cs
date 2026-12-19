@@ -49,7 +49,7 @@ internal static partial class WpfHarness
     private static bool selectionFocusInitiallyObserved, selectionFocusRetained;
     private static int measurementRetry;
     private static IntPtr ownWindowHandle;
-    private static readonly string[] phases = { "overview", "expanded", "background" };
+    private static readonly string[] phases = { "overview", "expanded", "background", "tray" };
     private static object fixtureApplication;
     private static object ownWindowDisplay;
     private static int guiStage;
@@ -104,7 +104,7 @@ internal static partial class WpfHarness
         finally {
             timer.Stop();
             DisposeClipboardFixtures(); Progress("restoring clipboard");
-            RestoreClipboard(); Progress("clipboard restore finished");
+            RestoreClipboard(false).GetAwaiter().GetResult(); Progress("clipboard restore finished");
             foreach(var fixture in ownedFixtures) { try { File.WriteAllText(fixture.StopPath,"stop"); if(!fixture.Process.WaitForExit(5000)) fixture.Process.Kill(); fixture.Process.Dispose(); } catch {} }
             Write(destination,new {
                 SchemaVersion=1,TargetExecutable=target,TargetSha256=Hash(target),HarnessSha256=Hash(Assembly.GetExecutingAssembly().Location),
@@ -141,6 +141,7 @@ internal static partial class WpfHarness
             if ((DateTime.UtcNow-initialized).TotalSeconds<5) return;
             if(mode=="clipboard") {busy=true;RunClipboard();return;}
             if(mode=="search") {busy=true;TimeSearch(0);return;}
+            if(mode=="preview") {busy=true;Preview();return;}
             if(mode=="dpi") {busy=true;RunMinimumWindow();return;}
             if (mode=="gui") { busy=true; RunMinimumWindow(); return; }
             if (mode!="benchmark") throw new ArgumentException("Unknown harness mode.");
@@ -161,6 +162,7 @@ internal static partial class WpfHarness
                 return;
             }
             if (phaseIndex==2 && repetition==0) { window.WindowState=WindowState.Minimized; }
+            if (phaseIndex==3 && repetition==0) { window.WindowState=WindowState.Normal; Click("TrayButton"); }
             StartMeasurement();
         } catch(Exception error) { Fail(error); }
     }
@@ -288,7 +290,9 @@ internal static partial class WpfHarness
                 object before=CaptureSummary(phase+"_"+run+"_before");
                 // Activate only our own WPF window after the windowless snapshot child exits.
                 dispatcher.Invoke(new Action(delegate {
-                    if(phase=="background") window.WindowState=WindowState.Minimized;
+                    if(phase=="tray") {
+                        if (window.IsVisible) throw new InvalidOperationException("Tray window still visible.");
+                    } else if(phase=="background") window.WindowState=WindowState.Minimized;
                     else {window.WindowState=WindowState.Normal;window.Show();window.Topmost=true;window.Activate();window.Focus();}
                 }));
                 Thread.Sleep(500);
@@ -306,9 +310,9 @@ internal static partial class WpfHarness
                     }
                 }
                 double elapsed=(samples.Last().Tick-samples.First().Tick)/(double)Stopwatch.Frequency;
-                bool validState=samples.All(x=>phase=="background" ? x.WindowMinimized : x.WindowVisible && !x.WindowMinimized);
+                bool validState=samples.All(x=>phase=="tray" ? !x.WindowVisible : phase=="background" ? x.WindowMinimized : x.WindowVisible && !x.WindowMinimized);
                 if(cycles==0) throw new InvalidOperationException("Process cycle counter did not advance.");
-                object measurement=new {Phase=phase,WindowStateValid=validState,ExpectedWindowState=phase=="background" ? "minimized" : "visible and not minimized",VisibleSamples=samples.Count(x=>x.WindowVisible),MinimizedSamples=samples.Count(x=>x.WindowMinimized),ElapsedSeconds=elapsed,CpuSeconds=cpu,CpuCycles=cycles,CpuCyclesPerSecond=cycles/elapsed,CpuPercentOfMachine=100*cpu/elapsed/Environment.ProcessorCount,CpuPercentOfOneCore=100*cpu/elapsed,
+                object measurement=new {Phase=phase,WindowStateValid=validState,ExpectedWindowState=phase=="tray" ? "hidden" : phase=="background" ? "minimized" : "visible and not minimized",VisibleSamples=samples.Count(x=>x.WindowVisible),MinimizedSamples=samples.Count(x=>x.WindowMinimized),ElapsedSeconds=elapsed,CpuSeconds=cpu,CpuCycles=cycles,CpuCyclesPerSecond=cycles/elapsed,CpuPercentOfMachine=100*cpu/elapsed/Environment.ProcessorCount,CpuPercentOfOneCore=100*cpu/elapsed,
                     AverageWorkingSetBytes=samples.Average(x=>(double)x.WorkingSetBytes),PeakWorkingSetBytes=samples.Max(x=>x.WorkingSetBytes),AveragePrivateBytes=samples.Average(x=>(double)x.PrivateBytes),PeakPrivateBytes=samples.Max(x=>x.PrivateBytes),ForegroundSamples=samples.Count(x=>x.AppIsForeground),SampleCount=samples.Count,Samples=samples};
                 dispatcher.BeginInvoke(new Action(delegate {
                     if(!validState) {
@@ -392,11 +396,69 @@ internal static partial class WpfHarness
     [DllImport("kernel32.dll", SetLastError=true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool QueryProcessCycleTime(IntPtr process, out ulong cycles);
-    private static void SaveImage(string name)
+    // Capture only explicitly controlled loopback fixtures. Never publish an unfiltered desktop.
+    private static async void Preview()
+    {
+        try {
+            var box = (TextBox)window.FindName("SearchBox");
+            var list = (ListBox)window.FindName("AppList");
+            window.Width = 1180; window.Height = 800;
+            if (seconds == 60) await System.Threading.Tasks.Task.Delay(60000);
+            box.Text = "Lab.";
+            await System.Threading.Tasks.Task.Delay(650);
+            if (list.Items.Count < 4) throw new InvalidOperationException("Start the Lab.* loopback applications first.");
+            foreach (object app in list.Items) {
+                if (!((string)Get(app,"Name")).StartsWith("Lab.", StringComparison.Ordinal)) throw new Exception("Unexpected application");
+                Set(app,"IsExpanded",false);
+            }
+            await System.Threading.Tasks.Task.Delay(300);
+            SaveImage("overview");
+            SaveImage("scale175", 1.75);
+            if (window.FindName("Quick3") != null) {
+                Click("Quick3");
+                await System.Threading.Tasks.Task.Delay(250);
+                foreach (var app in list.Items.Cast<object>()) Set(app, "IsExpanded", false);
+                await System.Threading.Tasks.Task.Delay(180);
+                SaveImage("udp");
+                Click("Quick3");
+            }
+            box.Text = "pid:" + fixturePid;
+            await System.Threading.Tasks.Task.Delay(650);
+            ExpandControlledFixture(true);
+            if (!String.Equals((string)Get(fixtureApplication,"Path"), Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"), StringComparison.OrdinalIgnoreCase)) throw new Exception("Use Windows PowerShell for the loopback fixture.");
+            var grid = Visuals(list).OfType<DataGrid>().Single(g => g.IsVisible);
+            if (grid.Items.Count != fixtureEndpointCount || grid.Items.Cast<object>().Any(e => {
+                var r = Get(e,"Record");
+                return (string)Get(r,"LocalAddress") != "127.0.0.1" || ((string)Get(r,"RemoteAddress") ?? "127.0.0.1") != "127.0.0.1";
+            })) throw new Exception("Unexpected endpoints");
+            grid.SelectedIndex = 2;
+            await System.Threading.Tasks.Task.Delay(100);
+            SaveImage("detail");
+            SaveImage("detail175", 1.75);
+            Click("PauseButton");
+            await System.Threading.Tasks.Task.Delay(220);
+            SaveImage("paused");
+            window.Width = 720; window.Height = 480;
+            await System.Threading.Tasks.Task.Delay(250);
+            grid.BringIntoView(new Rect(0, 0, 350, 160));
+            await System.Threading.Tasks.Task.Delay(180);
+            SaveImage("compact");
+            window.Width = 1000; window.Height = 585;
+            await System.Threading.Tasks.Task.Delay(180);
+            SaveImage("threshold");
+            window.Width = 1180; window.Height = 800;
+            box.Text = "port:65536";
+            await System.Threading.Tasks.Task.Delay(400);
+            if (list.Items.Count != 0) throw new Exception("Expected no matches");
+            SaveImage("empty");
+            completed=true; Click("ExitButton");
+        } catch (Exception error) { Fail(error); }
+    }
+    private static void SaveImage(string name, double scale = 1.0)
     {
         window.UpdateLayout();
         var content=(FrameworkElement)window.Content;content.UpdateLayout();
-        var image=new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth),(int)Math.Ceiling(content.ActualHeight),96,96,PixelFormats.Pbgra32);
+        var image=new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth * scale),(int)Math.Ceiling(content.ActualHeight * scale),96 * scale,96 * scale,PixelFormats.Pbgra32);
         var panel=content as Panel;var original=panel==null ? null : panel.Background;
         try {if(panel!=null && panel.Background==null)panel.Background=window.Background;content.UpdateLayout();image.Render(content);}
         finally {if(panel!=null)panel.Background=original;}
@@ -411,7 +473,6 @@ internal static partial class WpfHarness
     }
     private static void RunGui()
     {
-        PreserveClipboard();
         guiStage=0; GuiStep();
     }
     private static void GuiDelay(int milliseconds,bool advance)
@@ -458,7 +519,7 @@ internal static partial class WpfHarness
         var search=(TextBox)window.FindName("SearchBox");var list=(ListBox)window.FindName("AppList");
         switch(guiStage) {
             case 0:
-                SaveImage("overview");search.Text=fixturePid.ToString();guiStage=100;GuiDelay(450,false);break;
+                search.Text="pid:"+fixturePid.ToString();guiStage=100;GuiDelay(450,false);break;
             case 100:
                 window.WindowState=WindowState.Normal;window.Show();window.Activate();
                 ExpandControlledFixture(true);
@@ -503,11 +564,12 @@ internal static partial class WpfHarness
                 Check(Visuals(window).OfType<DataGridRow>().Any(),"Real endpoint rows materialized","Real WPF binding/expansion path.");SaveImage("expanded");
                 var copy=Visuals(window).OfType<Button>().FirstOrDefault(b=>(string)b.Tag=="CopyEndpoint" && b.DataContext!=null && Convert.ToInt32(Get(Get(Get(b.DataContext,"Record"),"Process"),"ProcessId"))==fixturePid);
                 if(copy==null) throw new InvalidOperationException("No realized fixture copy button.");
+                PreserveClipboard();
                 expectedClipboard=(string)Get(copy.DataContext,"CopyText");copy.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent,copy));GuiDelay(1500,true);break;
             case 6:
                 Check(Clipboard.GetText()==expectedClipboard,"Copy endpoint clipboard equality","Actual routed CopyEndpoint click; compared only the owned loopback endpoint value.");
                 lastClipboardSequence=GetClipboardSequenceNumber();
-                Click("PauseButton");pausedText=((TextBlock)window.FindName("LastUpdated")).Text;GuiDelay(2500,true);break;
+                ResumeGuiAfterCopy();break;
             case 7:
                 Check(((TextBlock)window.FindName("LastUpdated")).Text==pausedText,"Pause preserves timestamp","Waited 2.5 seconds with real collector still active.");Click("PauseButton");GuiDelay(3000,true);break;
             case 8:
@@ -551,8 +613,8 @@ internal static partial class WpfHarness
                 Check(count==8,"Eight-process actual endpoint group","Eight real same-path child processes, each with one loopback listener.");
                 Set(multiple,"IsExpanded",true);foreach(var p in Items(Get(multiple,"Processes")))Set(p,"IsExpanded",true);list.ScrollIntoView(multiple);window.UpdateLayout();GuiDelay(400,true);break;
             case 15:
-                SaveImage("multi-process");Check(Visuals(window).OfType<DataGrid>().Count()>0,"Multi-process details render","Real small multi-process fixture; no 257-process cache-pressure simulation.");
-                RestoreClipboard();completed=true;Click("ExitButton");break;
+                Check(Visuals(window).OfType<DataGrid>().Count()>0,"Multi-process details render","Real small multi-process fixture; no 257-process cache-pressure simulation.");
+                completed=true;Click("ExitButton");break;
         }
     }
     private static void Fail(Exception error)

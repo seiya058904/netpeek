@@ -1,7 +1,7 @@
 ﻿param(
     [Parameter(Mandatory=$true)][string]$Executable,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
-    [ValidateSet('benchmark','gui','dpi','clipboard','search')][string]$Mode='benchmark',
+    [ValidateSet('benchmark','gui','dpi','clipboard','search','preview')][string]$Mode='benchmark',
     [ValidateRange(5,120)][int]$SampleSeconds=15,
     [ValidateRange(1,5)][int]$Runs=3,
     [int]$FixtureProcessId=0,
@@ -18,7 +18,7 @@ New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $harness=Join-Path $bin 'WpfHarness.exe'
 $references=@('System.dll','System.Core.dll','System.Web.Extensions.dll','System.Xaml.dll','WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\PresentationFramework.dll') | ForEach-Object { '/reference:'+(Join-Path $framework $_) }
 $manifest=Join-Path (Split-Path -Parent $PSScriptRoot) 'src\NetPeek.App\app.manifest'
-$inputFingerprint=('winexe-v3-'+(Get-FileHash (Join-Path $PSScriptRoot 'WpfHarness.cs')).Hash+(Get-FileHash (Join-Path $PSScriptRoot 'ClipboardWorkflow.cs')).Hash+(Get-FileHash (Join-Path $PSScriptRoot 'NetPeekFixture.cs')).Hash+(Get-FileHash $manifest).Hash)
+$inputFingerprint=('winexe-v4-'+(Get-FileHash (Join-Path (Split-Path -Parent $PSScriptRoot) 'assets\NetPeek.ico')).Hash+(Get-FileHash (Join-Path $PSScriptRoot 'WpfHarness.cs')).Hash+(Get-FileHash (Join-Path $PSScriptRoot 'ClipboardWorkflow.cs')).Hash+(Get-FileHash (Join-Path $PSScriptRoot 'NetPeekFixture.cs')).Hash+(Get-FileHash $manifest).Hash)
 $fingerprintPath=Join-Path $bin 'WpfHarness.inputs.sha256'
 if(-not (Test-Path -LiteralPath $harness) -or -not (Test-Path -LiteralPath $fingerprintPath) -or (Get-Content -LiteralPath $fingerprintPath -Raw -Encoding UTF8).Trim() -ne $inputFingerprint) {
 & (Join-Path $framework 'csc.exe') /nologo /target:winexe /platform:x64 /optimize+ /langversion:5 /warnaserror+ "/win32manifest:$manifest" "/out:$harness" $references (Join-Path $PSScriptRoot 'WpfHarness.cs') (Join-Path $PSScriptRoot 'ClipboardWorkflow.cs')
@@ -39,7 +39,7 @@ if(-not $report.Success) {throw 'WPF harness returned invalid result.'}
 $os=Get-CimInstance Win32_OperatingSystem
 $cpu=Get-CimInstance Win32_Processor | Select-Object -First 1
 $environment=[pscustomobject]@{OS=$os.Caption;OSVersion=$os.Version;CPU=$cpu.Name.Trim();LogicalProcessors=[Environment]::ProcessorCount;PowerShell=$PSVersionTable.PSVersion.ToString()}
-foreach($scenario in @('overview','expanded','background')) {
+foreach($scenario in @('overview','expanded','background','tray')) {
     $scenarioRuns=@($report.Runs | Where-Object {$_.Scenario -eq $scenario})
     if($scenarioRuns.Count -eq 0) {continue}
     $normalized=[pscustomobject]@{SchemaVersion=2;TimestampUtc=[DateTime]::UtcNow.ToString('o');Label=$Label;Scenario=$scenario;Executable=$Executable;ExecutableSha256=$report.TargetSha256;HarnessSha256=$report.HarnessSha256;Environment=$environment;RequestedRuns=$Runs;SampleSeconds=$SampleSeconds;Failure=$report.Failure;Method=$report.Method;Expansion=$report.Expansion;Runs=$scenarioRuns;InvalidRuns=@($report.InvalidRuns | Where-Object {$_.Scenario -eq $scenario})}

@@ -24,10 +24,12 @@ if (!$SkipBuild) {
 Copy-Item -LiteralPath (Join-Path $root 'src\NetPeek.App\App.config') -Destination (Join-Path $output 'NetPeek.exe.config')
 foreach ($name in @('LICENSE','THIRD_PARTY_NOTICES.md','README.md')) { if (Test-Path -LiteralPath (Join-Path $root $name)) { Copy-Item -LiteralPath (Join-Path $root $name) -Destination $output } }
 if ($Package) {
+  $product = Get-Item -LiteralPath (Join-Path $output 'NetPeek.exe')
+  if ($product.VersionInfo.FileVersion -ne "$version.0") { throw 'The tested EXE does not match the package version.' }
   Add-Type -AssemblyName System.IO.Compression
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $sourceZip = Join-Path $output 'NetPeek_source.zip'
-  $sourcePaths = @('.gitignore','README.md','PRODUCT.md','DESIGN.md','LICENSE','THIRD_PARTY_NOTICES.md','build.ps1','src','assets','scripts','tests','docs')
+  $sourcePaths = @('.gitignore','.github','AGENTS.md','README.md','PRODUCT.md','DESIGN.md','LICENSE','THIRD_PARTY_NOTICES.md','build.ps1','src','assets','scripts','tests','docs')
   $stream = [System.IO.File]::Open($sourceZip,[System.IO.FileMode]::Create)
   $zip = New-Object System.IO.Compression.ZipArchive($stream,[System.IO.Compression.ZipArchiveMode]::Create)
   try {
@@ -60,6 +62,11 @@ if ($Package) {
       }
     }
   } finally { $zip.Dispose(); $stream.Dispose() }
-  Get-FileHash -LiteralPath $archive -Algorithm SHA256 | Format-List
+  $checksums = foreach ($path in @($archive, (Join-Path $root ("dist\NetPeek_" + $version + "_source.zip")))) {
+    $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+    $hash + '  ' + [IO.Path]::GetFileName($path)
+  }
+  $checksums | Set-Content -LiteralPath (Join-Path $root ("dist\NetPeek_" + $version + "_SHA256SUMS.txt")) -Encoding ASCII
+  $checksums
 }
 Get-Item -LiteralPath (Join-Path $output 'NetPeek.exe') | Select-Object FullName,Length
